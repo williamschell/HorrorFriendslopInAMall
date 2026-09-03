@@ -31,8 +31,7 @@ MonoBehaviour:
       Hash: c16915d1f789adfc5d3631ffc39c502e
     m_InstanceItems:
     - rid: 11239247978430717
-    - rid: 11239247978430718
-    - rid: 11239247978430720
+    - rid: 11239292225454604
   references:
     version: 2
     RefIds:
@@ -47,27 +46,16 @@ MonoBehaviour:
           RoleMask: 1
           InitialScene: {fileID: 0}
         m_Decorators: []
-    - rid: 11239247978430718
-      type: {class: 'InstanceItem`2[[Unity.Multiplayer.PlayMode.Editor.LocalPlayerController, UnityEditor.MultiplayerModule],[Unity.Multiplayer.PlayMode.Editor.LocalPlayerController/InstanceSettings, UnityEditor.MultiplayerModule]]', ns: Unity.Multiplayer.PlayMode.Editor, asm: UnityEditor.MultiplayerModule}
+    - rid: 11239292225454604
+      type: {class: 'InstanceItem`2[[Unity.Multiplayer.PlayMode.Editor.CloneEditorController, UnityEditor.MultiplayerModule],[Unity.Multiplayer.PlayMode.Editor.CloneEditorController/InstanceSettings, UnityEditor.MultiplayerModule]]', ns: Unity.Multiplayer.PlayMode.Editor, asm: UnityEditor.MultiplayerModule}
       data:
-        m_Id: 3cd765792ba4423f8701604b01845ad9
-        m_Name: Instance
+        m_Id: d03f0231d80e450a8822a573e728ad26
+        m_Name: Player 2
         m_RunMode: 0
         m_Settings:
-          BuildProfile: {fileID: 11400000, guid: 9ea2443239b3b4742bd471e56146f559, type: 2}
+          PlayerTag: 
+          RoleMask: 1
+          PlayerInstanceIndex: 1
           StreamLogsToMainEditor: 0
           LogsColor: {r: 0.3643, g: 0.581, b: 0.8679, a: 1}
-          Arguments: -screen-fullscreen 0 -screen-width 1024 -screen-height 720
-        m_Decorators: []
-    - rid: 11239247978430720
-      type: {class: 'InstanceItem`2[[Unity.Multiplayer.PlayMode.Editor.LocalPlayerController, UnityEditor.MultiplayerModule],[Unity.Multiplayer.PlayMode.Editor.LocalPlayerController/InstanceSettings, UnityEditor.MultiplayerModule]]', ns: Unity.Multiplayer.PlayMode.Editor, asm: UnityEditor.MultiplayerModule}
-      data:
-        m_Id: 5d3c14f5b272488ab0e636dc4daccf75
-        m_Name: Instance (1)
-        m_RunMode: 0
-        m_Settings:
-          BuildProfile: {fileID: 11400000, guid: 9ea2443239b3b4742bd471e56146f559, type: 2}
-          StreamLogsToMainEditor: 0
-          LogsColor: {r: 0.3643, g: 0.581, b: 0.8679, a: 1}
-          Arguments: -screen-fullscreen 0 -screen-width 1024 -screen-height 720
         m_Decorators: []
