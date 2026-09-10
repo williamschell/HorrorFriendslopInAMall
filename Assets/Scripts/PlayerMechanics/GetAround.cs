@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class GetAround : MonoBehaviour
+public class GetAround: MonoBehaviour
 {
     
     [Header("input")]
@@ -21,6 +21,7 @@ public class GetAround : MonoBehaviour
 #if ENABLE_INPUT_SYSTEM
     public void OnMove(InputValue value)
     {
+        Debug.Log("Hear Me?");
         MoveInput(value.Get<Vector2>());
     }
 

@@ -15,7 +15,7 @@ public class StaminaBar : MonoBehaviour
     public float maxStamina = 100f;
     public float minStamina = 0f;
     public float currentStamina;
-    public float drainRate = 20f;
+    //public float drainRate = 20f;
     public float recharge = 15;
     private bool isExhausted;
 
@@ -44,7 +44,7 @@ public class StaminaBar : MonoBehaviour
     {
         // check staminaRequest against currentStamins
         // return true or false
-        if (currentStamina > 0)
+        if (currentStamina > staminaRequest)
         {
             Debug.Log("Can Run");
             return true;
@@ -58,6 +58,7 @@ public class StaminaBar : MonoBehaviour
 
     public void UseStamina(float staminaUsageAmount)
     {
+        currentStamina = currentStamina - staminaUsageAmount;
         // subtract staminaUsageAmount from currentStamina
     }
 

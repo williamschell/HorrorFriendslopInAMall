@@ -18,6 +18,7 @@ public class MovementSettings : MonoBehaviour
     [Tooltip("accel & decel")]
     public float SpeedChangeRate = 10.0f;
     public StaminaBar staminaBar;
+    public float runStaminaDrain = 1.0f;
 
     [Space(10)]
     [Tooltip("jump height")]
@@ -179,11 +180,12 @@ public class MovementSettings : MonoBehaviour
             // IF input NOT sprinting, set targetSPeed to moveSpeed
         if(_input.sprint == true)
         {
-            bool canRun = staminaBar.HasSufficientStamina(0f);
+            bool canRun = staminaBar.HasSufficientStamina(runStaminaDrain);
 
             if (canRun)
             {
                 _speed = SprintSpeed;
+                staminaBar.UseStamina(runStaminaDrain);
             }
             else
             {
