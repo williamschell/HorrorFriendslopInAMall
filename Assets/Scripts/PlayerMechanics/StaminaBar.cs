@@ -23,6 +23,7 @@ public class StaminaBar : MonoBehaviour
 
     void Start()
     {
+        Debug.Log("Tired");
         currentStamina = maxStamina;
         //staminaSlider.maxValue = maxStamina;
         staminaSlider.value = maxStamina;
@@ -58,6 +59,7 @@ public class StaminaBar : MonoBehaviour
 
     public void UseStamina(float staminaUsageAmount)
     {
+        Debug.Log("listen");
         currentStamina = currentStamina - staminaUsageAmount;
         // subtract staminaUsageAmount from currentStamina
     }
