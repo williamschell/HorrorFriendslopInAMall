@@ -1,0 +1,64 @@
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.UI;
+
+
+public class StaminaBar : MonoBehaviour
+{
+    
+
+    [Header("UI Refrence")]
+    public Slider staminaSlider;
+
+        [Header("stamina Stats")]
+    
+    public float maxStamina = 100f;
+    public float minStamina = 0f;
+    public float currentStamina;
+    public float drainRate = 20f;
+    public float recharge = 15;
+    private bool isExhausted;
+
+    
+
+    void Start()
+    {
+        currentStamina = maxStamina;
+        //staminaSlider.maxValue = maxStamina;
+        staminaSlider.value = maxStamina;
+
+    }
+
+    void Update()
+    {
+        // HandleInput();
+        // HandleStamina();
+    }
+
+    // void HandleStamina()
+    // {
+    //     if (sprint)
+    // }
+
+    public bool HasSufficientStamina(float staminaRequest)
+    {
+        // check staminaRequest against currentStamins
+        // return true or false
+        if (currentStamina > 0)
+        {
+            Debug.Log("Can Run");
+            return true;
+        }
+        else
+        {
+            Debug.Log("Can't run");
+            return false;
+        }
+    }
+
+    public void UseStamina(float staminaUsageAmount)
+    {
+        // subtract staminaUsageAmount from currentStamina
+    }
+
+}
