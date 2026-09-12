@@ -12,16 +12,20 @@ public class Alien : NetworkBehaviour
     void Start()
     {
         if (!isServer) return;
+
         StartCoroutine(addScoreToGameplayManager());
     }
 
     IEnumerator addScoreToGameplayManager()
     {
-        if (isBeingRecorded)
+        while (true)
         {
-            gameplayManager.score += 1;
+            if (isBeingRecorded)
+            {
+                gameplayManager.score += 1;
+            }
+            Debug.Log(gameplayManager.score);
+            yield return new WaitForSeconds(1);
         }
-        Debug.Log(gameplayManager.score);
-        yield return new WaitForSeconds(1);
     }
 }

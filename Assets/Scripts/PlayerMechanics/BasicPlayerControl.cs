@@ -59,19 +59,9 @@ public class BasicPlayerControl : NetworkBehaviour
             transform.eulerAngles = new Vector3(0f, xRot, 0f);
             camera.transform.eulerAngles = new Vector3(yRot, xRot, 0f);
 
-            RaycastHit hit;
+
             // Recording Alien
-            if (Physics.Raycast(camera.transform.position, camera.transform.forward, out hit, 50f))
-            {
-                if (hit.transform.tag == "Alien")
-                {
-                    hit.transform.GetComponent<Alien>().isBeingRecorded = true;
-                }
-                else
-                {
-                    GameObject.FindGameObjectWithTag("Alien").GetComponent<Alien>().isBeingRecorded = false;
-                }
-            }
+            CmdAlienRecorded();
 
             // Player movement
             float horizontal = Input.GetAxis("Horizontal");
@@ -102,6 +92,17 @@ public class BasicPlayerControl : NetworkBehaviour
     [Command]
     void CmdAlienRecorded()
     {
-        
+        RaycastHit hit;
+        if (Physics.Raycast(camera.transform.position, camera.transform.forward, out hit, 50f))
+        {
+            if (hit.transform.tag == "Alien")
+            {
+                hit.transform.GetComponent<Alien>().isBeingRecorded = true;
+            }
+        }
+        else
+        {
+            GameObject.FindGameObjectWithTag("Alien").transform.GetComponent<Alien>().isBeingRecorded = false;
+        }
     }
 }
