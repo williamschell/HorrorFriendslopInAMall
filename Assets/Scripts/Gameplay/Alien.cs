@@ -14,6 +14,8 @@ public class Alien : NetworkBehaviour
         if (!isServer) return;
 
         StartCoroutine(addScoreToGameplayManager());
+
+
     }
 
     IEnumerator addScoreToGameplayManager()

@@ -241,7 +241,8 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   cameraSensitivity: 5
-  movementSpeed: 2.5
+  movementSpeed: 5
+  sprintSpeed: 10
 --- !u!143 &9013833922728149510
 CharacterController:
   m_ObjectHideFlags: 0
@@ -281,11 +282,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.89
+      value: -0.959
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.077
+      value: -0.108
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
       propertyPath: m_LocalRotation.w
