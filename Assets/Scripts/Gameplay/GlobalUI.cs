@@ -13,8 +13,15 @@ public class GlobalUI : NetworkBehaviour
     }
 
 
-    [ClientRpc]
+    
     void Update()
+    {
+        if (!isServer) return;
+        RpcUpdateProgressBar();
+    }
+
+    [ClientRpc]
+    void RpcUpdateProgressBar()
     {
         progressBar.fillAmount = gameplayManager.score / 10f;
     }
