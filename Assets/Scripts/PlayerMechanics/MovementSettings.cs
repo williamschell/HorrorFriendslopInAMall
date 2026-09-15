@@ -148,6 +148,7 @@ public class MovementSettings : MonoBehaviour
     {
         // set target speed based on move speed, sprint speed, and if sprint is pressed
         float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+        // here is where we implement stamina: 
 
         // no input > set speed to 0
         if(_input.move == Vector2.zero) targetSpeed = 0.0f;

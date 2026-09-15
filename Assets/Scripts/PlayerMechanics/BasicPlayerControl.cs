@@ -61,7 +61,16 @@ public class BasicPlayerControl : NetworkBehaviour
 
 
             // Recording Alien
+
+            if (Input.GetMouseButton(1))
+            {
             CmdAlienRecorded();
+            }
+            if (Input.GetMouseButtonUp(1))
+            // don't delete this super important trust me bro <------------
+            {
+            CmdStopRecording();
+            }
 
             // Player movement
             float horizontal = Input.GetAxis("Horizontal");
@@ -104,5 +113,15 @@ public class BasicPlayerControl : NetworkBehaviour
         {
             GameObject.FindGameObjectWithTag("Alien").transform.GetComponent<Alien>().isBeingRecorded = false;
         }
+    }
+
+
+    // needed to add this function, since isBeingRecorded never gets set false if right click never happens...
+    [Command]
+    void CmdStopRecording()
+    {
+       GameObject alien = GameObject.FindGameObjectWithTag("Alien");
+       if (alien != null)
+           alien.GetComponent<Alien>().isBeingRecorded = false;
     }
 }
