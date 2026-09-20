@@ -59,6 +59,10 @@ public class GetAround: MonoBehaviour
 		{
 			jump = newJumpState;
 		}
+		public void CrouchInput(bool newHeightState)
+		{
+			crouch = newHeightState;
+		}
 
 		public void SprintInput(bool newSprintState)
 		{

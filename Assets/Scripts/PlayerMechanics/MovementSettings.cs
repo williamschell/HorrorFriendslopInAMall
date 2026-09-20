@@ -1,7 +1,5 @@
-using UnityEditor.EditorTools;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.TextCore.Text;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(PlayerInput))]
@@ -43,6 +41,19 @@ public class MovementSettings : MonoBehaviour
     public float GroundRadius = 0.5f;
     [Tooltip("what layer is used as ground")]
     public LayerMask GroundLayers;
+
+    [Header("Crouch")]
+    public float crouchSpeed = 2.5f;
+    public float crouchSpeedMultiplier = 0.5f;
+    [Range(0.1f, 0.9f)] public float crouchHeightPercentage = 0.05f;
+    public float crouchTransitionSpeed = 10f;
+    public Transform crouchView;
+
+    private float standHeight;
+    private float targetHeight;
+    private Vector3 cameraStandposition;
+    private Vector3 cameraCrouchposition;
+
     
 
     [Header("Cinemachine")]
@@ -92,6 +103,9 @@ public class MovementSettings : MonoBehaviour
     {
         _controller = GetComponent<CharacterController>();
         _input = GetComponent<GetAround>();
+        standHeight = _controller.height;
+        targetHeight = standHeight;
+
 #if ENABLE_INPUT_SYSTEM
         _playerInput = GetComponent<PlayerInput>();
 #else
@@ -101,6 +115,18 @@ public class MovementSettings : MonoBehaviour
         //reset timeouts are on
         _jumpTimeoutDelta = JumpTimeout;
         _fallTimeDelta = FallTimeout;
+
+        if (crouchView != null)
+        {
+            cameraStandposition = crouchView.localPosition;
+
+            cameraCrouchposition = new Vector3(
+                cameraStandposition.x,
+                cameraStandposition.y * crouchHeightPercentage,
+                cameraStandposition.z
+            );
+        }
+
     }
 
     private void Update()
@@ -108,6 +134,7 @@ public class MovementSettings : MonoBehaviour
         JumpAndGravity();
         GroundedCheck();
         Move();
+        Crouch();
     }
 
     private void LateUpdate()
@@ -117,7 +144,7 @@ public class MovementSettings : MonoBehaviour
 
     private void GroundedCheck()
     {
-        // set sphere posistion with offset
+        // set sphere position with offset
         Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
         Grounded = Physics.CheckSphere(spherePosition, GroundRadius, GroundLayers, QueryTriggerInteraction.Ignore);
     }
@@ -148,8 +175,14 @@ public class MovementSettings : MonoBehaviour
     {
         // set target speed based on move speed, sprint speed, and if sprint is pressed
         float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
-        // here is where we implement stamina: 
-
+       
+       // set target speed based on move speed, crouch speed, and if crouch is pressed
+        bool isCrouching = targetHeight < standHeight;
+        
+        if(isCrouching)
+        {
+            targetSpeed = crouchSpeed;
+        }
         // no input > set speed to 0
         if(_input.move == Vector2.zero) targetSpeed = 0.0f;
 
@@ -178,22 +211,29 @@ public class MovementSettings : MonoBehaviour
             // IF YES, tell Stamina Bar to use Stamina
                 // THEN set targetSpeed (currentSpeed) to SprintSpeed
                 // IF NO, set targetSpeed to moveSpeed
-            // IF input NOT sprinting, set targetSPeed to moveSpeed
-        if(_input.sprint == true)
+            // IF input NOT sprinting, set targetSpeed to moveSpeed
+        if(_input.sprint && _input.move != Vector2.zero)
         {
-            bool canRun = staminaBar.HasSufficientStamina(runStaminaDrain);
+            float activeDrain = runStaminaDrain * Time.deltaTime;
+            bool canRun = staminaBar.HasSufficientStamina(activeDrain);
 
             if (canRun)
             {
+            //Debug.Log("yessir");
                 _speed = SprintSpeed;
                 staminaBar.UseStamina(runStaminaDrain);
             }
             else
             {
-                Debug.Log("too tired");
+               // Debug.Log("too tired");
+               _speed = MoveSpeed;
             }
-            
         }
+        else
+        {
+            _speed = MoveSpeed;
+        }
+            
 
         // normalise input direction
         Vector3 inputDirection = new Vector3(_input.move.x,0.0f, _input.move.y). normalized;
@@ -204,6 +244,10 @@ public class MovementSettings : MonoBehaviour
         {
             // move
             inputDirection = transform.right * _input.move.x + transform.forward *_input.move.y;
+        }
+        else
+        {
+            inputDirection = Vector3.zero;
         }
         
         // move player
@@ -256,7 +300,42 @@ public class MovementSettings : MonoBehaviour
         {
             _verticalVelocity += Gravity * Time.deltaTime;
         }
+    }
 
+
+     private void Crouch()
+    {
+        if (_input. crouch)
+        {
+            targetHeight = standHeight * crouchHeightPercentage;
+
+        }
+        else
+        {
+            targetHeight = standHeight;
+        }
+        
+         // Smoothly adjust character controller height over time
+        float currentHeight = Mathf.Lerp(_controller.height, targetHeight, Time.deltaTime * crouchTransitionSpeed);
+        _controller.height = currentHeight;
+
+        // FIX FLOATING BUG: Adjust center so the player's feet stay locked to the ground
+        float heightDifference = standHeight - currentHeight;
+        _controller.center = new Vector3(0, (standHeight / 2) - (heightDifference / 2), 0);
+
+        // Select destination offset and smoothly transition
+        if(crouchView != null)
+        {
+            Vector3 targetCamPos = (targetHeight < standHeight) ? cameraCrouchposition : cameraStandposition;
+            crouchView. localPosition = Vector3.Lerp(crouchView.localPosition, targetCamPos, Time.deltaTime * crouchTransitionSpeed);
+        }
+
+        float moveX = Input.GetAxis("Horizontal");
+        float moveZ = Input.GetAxis("Vertical");
+
+        // DYNAMIC SPEED: Check if crouching to choose the correct speed limit
+        // bool isCrouching = targetHeight < originalHeight;
+        // float currentSpeed = isCrouching ? crouchSpeed : walkSpeed;
     }
 
     private static float ClampAngle(float lfAngle, float lfMin, float lfMax)
