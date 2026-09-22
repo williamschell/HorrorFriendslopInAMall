@@ -1,5 +1,7 @@
-﻿using Mirror;
+﻿using System.Collections;
+using Mirror;
 using Mirror.Discovery;
+using TMPro;
 using UnityEngine;
 
 namespace MirrorBasics
@@ -7,45 +9,68 @@ namespace MirrorBasics
     public class AutoHostClient : MonoBehaviour
     {
 
-        [SerializeField] NetworkManager networkManager;
-        [SerializeField] NetworkDiscovery networkDiscovery;
+        [SerializeField] TMP_Text statusText;
 
-        bool joining;
+        NetworkDiscovery discovery;
+        bool searching;
 
         void Start()
         {
-            networkDiscovery.OnServerFound.AddListener(OnServerFound);
+            discovery = NetworkManager.singleton.GetComponent<NetworkDiscovery>();
+            discovery.OnServerFound.AddListener(OnServerFound);
         }
 
-        // HOST BUTTON GETS HOOKED INTO HERE EVERYONE VVVVVV (probably future me...)
+        void OnDestroy()
+        {
+            if (discovery != null) discovery.OnServerFound.RemoveListener(OnServerFound);
+        }
+
         public void HostGame()
         {
-            networkDiscovery.StopDiscovery();
-            networkManager.StartHost();
-            networkDiscovery.AdvertiseServer();
+            discovery.StopDiscovery();
+            NetworkManager.singleton.StartHost();
+            discovery.AdvertiseServer();
         }
 
-        // JOIN BUTTON GOES HERE
         public void JoinGame()
         {
-            joining = true;
-            networkDiscovery.StartDiscovery();
+            if (searching) return;
+            searching = true;
+            SetStatus("looking for a lobby... or somethin..");
+            discovery.StartDiscovery();
+            StartCoroutine(SearchTimeout());
         }
 
-        // for local testing :P
+        // for local testing....
         public void JoinLocal()
         {
-            networkManager.networkAddress = "localhost";
-            networkManager.StartClient();
+            NetworkManager.singleton.networkAddress = "localhost";
+            NetworkManager.singleton.StartClient();
         }
 
-        // server found?! this is for joining
         void OnServerFound(ServerResponse info)
         {
-            if (!joining) return;
-            joining = false;
-            networkDiscovery.StopDiscovery();
-            networkManager.StartClient(info.uri);
+            if (!searching) return;
+            searching = false;
+            discovery.StopDiscovery();
+            SetStatus("JOINING IT WORKED HOLY SHIZ...");
+            NetworkManager.singleton.StartClient(info.uri);
+        }
+
+        IEnumerator SearchTimeout()
+        {
+            yield return new WaitForSeconds(10f);
+            if (searching)
+            {
+                searching = false;
+                discovery.StopDiscovery();
+                SetStatus("no lobbies found....");
+            }
+        }
+
+        void SetStatus(string message)
+        {
+            if (statusText != null) statusText.text = message;
         }
     }
 }
