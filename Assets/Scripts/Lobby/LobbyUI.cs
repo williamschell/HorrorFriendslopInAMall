@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class LobbyUI : MonoBehaviour
+public class LobbyUI : NetworkBehaviour
 {
     [Header("Dave, Investigator, Alien, Influencer, Security Guard")]
     [SerializeField] Button[] characterButtons;
@@ -99,23 +99,23 @@ public class LobbyUI : MonoBehaviour
         deselectButton.interactable = me != null && me.HasCharacter;
 
         bool allPicked = LobbyPlayer.EveryoneHasPicked();
-        startGameButton.interactable = allPicked || me.randomAssign;
+        startGameButton.interactable = (allPicked || ( me != null && me.randomAssign));
 
         if (statusText != null)
         {
             if (NetworkServer.active) {
-                if (me.randomAssign) {
+                if (me != null && me.randomAssign) {
                     statusText.text = "your dudes are gonna be randomly assigned rn bro. start whenever bro.";
                 }
-                if (!me.randomAssign && allPicked) {
+                if ((me != null && me.randomAssign) && allPicked) {
                     statusText.text = "START GAME MF";
                 }
-                if (!me.randomAssign && !allPicked) {
+                if ((me != null && me.randomAssign) && !allPicked) {
                     statusText.text = "everyone needs to choose their mf characters.";
                 }
             } else {
                 statusText.text = "host needs to start this mf";
-                if (!me.randomAssign && !allPicked) {
+                if ((me != null && me.randomAssign) && !allPicked) {
                     statusText.text = "SOMEBODY gotta pick...";
                 }
             }
