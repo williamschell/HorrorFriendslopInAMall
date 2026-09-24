@@ -16,6 +16,7 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] Button deselectButton;
     [SerializeField] Button startGameButton;
     [SerializeField] TMP_Text statusText;
+    [SerializeField] Toggle randomAssignToggle; 
 
     [Header("button colors")]
     [SerializeField] Color freeColor = Color.white;
@@ -32,6 +33,7 @@ public class LobbyUI : MonoBehaviour
 
         deselectButton.onClick.AddListener(() => { if (Me() != null) Me().CmdDeselect(); });
         startGameButton.onClick.AddListener(() => { if (Me() != null) Me().CmdStartGame(); });
+        randomAssignToggle.onValueChanged.AddListener((isOn) => { if (Me() != null) Me().CmdToggleRandom(isOn); });
 
         startGameButton.gameObject.SetActive(NetworkServer.active);
     }
@@ -82,9 +84,9 @@ public class LobbyUI : MonoBehaviour
             if (s < players.Count)
             {
                 LobbyPlayer p = players[s];
-                string name = $"Player {p.playerNumber}";
-                if (p.isHostPlayer) name += " (Host)";
-                if (p == me) name += " (You)";
+                string name = $"player {p.playerNumber}";
+                if (p.isHostPlayer) name += " (host)";
+                if (p == me) name += " (you)";
                 string pick = p.HasCharacter ? LobbyPlayer.CharacterNames[p.selectedCharacter] : "choosing...";
                 playerSlots[s].text = $"{name}: {pick}";
             }
@@ -93,18 +95,31 @@ public class LobbyUI : MonoBehaviour
                 playerSlots[s].text = "empty";
             }
         }
-
+        randomAssignToggle.interactable = NetworkServer.active;
         deselectButton.interactable = me != null && me.HasCharacter;
 
         bool allPicked = LobbyPlayer.EveryoneHasPicked();
-        startGameButton.interactable = allPicked;
+        startGameButton.interactable = allPicked || me.randomAssign;
 
         if (statusText != null)
         {
-            if (NetworkServer.active)
-                statusText.text = allPicked ? "START GAME MF" : "pick characters mfs";
-            else
+            if (NetworkServer.active) {
+                if (me.randomAssign) {
+                    statusText.text = "your dudes are gonna be randomly assigned rn bro. start whenever bro.";
+                }
+                if (!me.randomAssign && allPicked) {
+                    statusText.text = "START GAME MF";
+                }
+                if (!me.randomAssign && !allPicked) {
+                    statusText.text = "everyone needs to choose their mf characters.";
+                }
+            } else {
                 statusText.text = "host needs to start this mf";
+                if (!me.randomAssign && !allPicked) {
+                    statusText.text = "SOMEBODY gotta pick...";
+                }
+            }
+                
         }
     }
 }

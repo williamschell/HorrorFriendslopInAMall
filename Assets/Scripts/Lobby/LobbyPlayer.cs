@@ -13,6 +13,7 @@ public class LobbyPlayer : NetworkBehaviour
     [SyncVar] public int playerNumber;
     [SyncVar] public bool isHostPlayer;
     [SyncVar] public int selectedCharacter = -1;
+    [SyncVar] public bool randomAssign = true;
     // -1 means no player is selected ^^
     public bool HasCharacter => selectedCharacter >= 0;
 
@@ -29,6 +30,7 @@ public class LobbyPlayer : NetworkBehaviour
     [Command]
     public void CmdSelectCharacter(int index)
     {
+        if (randomAssign == true) return;
         if (index < 0 || index >= CharacterNames.Length) return;
 
         LobbyPlayer owner = FindOwnerOf(index);
@@ -47,15 +49,84 @@ public class LobbyPlayer : NetworkBehaviour
     [Command]
     public void CmdStartGame()
     {
+        // if random selection is assigned, clear all selections just in case, then assign a random character to each player
+        // if not randomly selected, all players will have their character selected by now, just use those
+        // choose the prefab each player will be playing as <- i lied, send the character info over to the actual game we will do it there instead.
+        // hand the code over to the actual round start (this is just lobby start, thats where we will start the timer, gameplay,  assign a random spawn point (different scene) for each player - separate spawn points for aliens vs the other four, etc.)
         if (!isHostPlayer) return;
-        if (!EveryoneHasPicked()) return;
-        RpcGameStarted();
+        if (!randomAssign && !EveryoneHasPicked()) return;
+
+        if (randomAssign) {
+            assignRandomToAll();
+        } else {
+            if (FindOwnerOf(2) == null) {
+                int randomPlayer = Random.Range(0, All.Count);
+                if (All[randomPlayer] != null) {
+                    All[randomPlayer].selectedCharacter = 2;
+                }
+            }
+        }
+
+        foreach (LobbyPlayer p in All) {
+            if (p != null) {
+                DontDestroyOnLoad(p.gameObject);
+            }
+        }
+
+        NetworkManager.singleton.ServerChangeScene("Game");
+    }
+
+
+    private void assignRandomToAll() {
+
+        List<int> pool = new List<int> {0, 1, 2, 3, 4};
+
+        pool.Remove(2);
+        
+        // big shufflies
+        for (int i = 0; i < pool.Count; i++) {
+            int temp = pool[i];
+            int randomIndex = Random.Range(i, pool.Count);
+            pool[i] = pool[randomIndex];
+            pool[randomIndex] = temp;
+        }
+
+        List<int> finalPool = new List<int>();
+
+        finalPool.Add(2);
+
+        for (int i = 0; i < All.Count - 1; i++){
+            if (i < pool.Count) {
+                finalPool.Add(pool[i]);
+            }
+        }
+
+        for (int i = 0; i < finalPool.Count; i++) {
+            int temp = finalPool[i];
+            int randomIndex = Random.Range(i, finalPool.Count);
+            finalPool[i] = finalPool[randomIndex];
+            finalPool[randomIndex] = temp;
+        }
+
+        for (int p = 0; p < All.Count; p++) {
+            if (All[p] != null && p < finalPool.Count) {
+                All[p].selectedCharacter = finalPool[p];
+            }
+        }
+    }
+
+    [Command]
+    public void CmdToggleRandom(bool frdawg) {
+        if (!isHostPlayer) return;
+        randomAssign = frdawg;
     }
 
     [ClientRpc]
     void RpcGameStarted()
     {
+        
         Debug.Log("started game");
+
     }
 
     public static LobbyPlayer FindOwnerOf(int characterIndex)
