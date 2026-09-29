@@ -162,7 +162,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 52903672}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8aab4c8111b7c411b9b92cf3dbc5bd4e, type: 3}
+  m_Script: {fileID: 11500000, guid: dba6a129539df754bb7392b8eb2c4170, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Mirror::Mirror.NetworkManager
   dontDestroyOnLoad: 1
@@ -198,6 +198,13 @@ MonoBehaviour:
   evaluationMethod: 0
   evaluationInterval: 3
   timeInterpolationGui: 0
+  gameSceneName: Game
+  characterPrefabs:
+  - {fileID: 5895953543928037704, guid: 86e179081bf573042a1b03e59a1c5ed8, type: 3}
+  - {fileID: 5895953543928037704, guid: 9839cdbe613d3f546a270c442be8149e, type: 3}
+  - {fileID: 5353906685972267264, guid: 8c99b0bf9d7f48b45ab2f335a0475533, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!114 &52903675
 MonoBehaviour:
   m_ObjectHideFlags: 0

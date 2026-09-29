@@ -16,13 +16,12 @@ public class GlobalUI : NetworkBehaviour
     
     void Update()
     {
-        if (!isServer) return;
-        RpcUpdateProgressBar();
-    }
+        GameplayManager gm = GameplayManager.Instance;
+        if (gm != null) { return; }
 
-    [ClientRpc]
-    void RpcUpdateProgressBar()
-    {
-        progressBar.fillAmount = gameplayManager.score / 10f;
+        if (progressBar != null)
+        {
+            progressBar.fillAmount = gm.proofMeter / gm.proofToWin;
+        }
     }
 }

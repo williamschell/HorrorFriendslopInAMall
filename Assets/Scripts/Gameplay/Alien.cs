@@ -9,25 +9,15 @@ public class Alien : NetworkBehaviour
     public bool isBeingRecorded = false;
 
     [Command (requiresAuthority = false)]
-    void Start()
+
+    private void Update()
     {
-        if (!isServer) return;
+        if (!isServer || !isBeingRecorded) return;
 
-        StartCoroutine(addScoreToGameplayManager());
-
-
-    }
-
-    IEnumerator addScoreToGameplayManager()
-    {
-        while (true)
+        GameplayManager gm = GameplayManager.Instance;
+        if (gm != null)
         {
-            if (isBeingRecorded)
-            {
-                gameplayManager.score += 1;
-            }
-            Debug.Log(gameplayManager.score);
-            yield return new WaitForSeconds(1);
+            gm.AddProof(Time.deltaTime);
         }
     }
 }

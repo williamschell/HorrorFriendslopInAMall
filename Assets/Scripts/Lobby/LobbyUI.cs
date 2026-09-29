@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class LobbyUI : MonoBehaviour
+public class LobbyUI : NetworkBehaviour
 {
     [Header("Dave, Investigator, Alien, Influencer, Security Guard")]
     [SerializeField] Button[] characterButtons;
@@ -16,6 +16,7 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] Button deselectButton;
     [SerializeField] Button startGameButton;
     [SerializeField] TMP_Text statusText;
+    [SerializeField] Toggle randomAssignToggle; 
 
     [Header("button colors")]
     [SerializeField] Color freeColor = Color.white;
@@ -32,6 +33,7 @@ public class LobbyUI : MonoBehaviour
 
         deselectButton.onClick.AddListener(() => { if (Me() != null) Me().CmdDeselect(); });
         startGameButton.onClick.AddListener(() => { if (Me() != null) Me().CmdStartGame(); });
+        randomAssignToggle.onValueChanged.AddListener((isOn) => { if (Me() != null) Me().CmdToggleRandom(isOn); });
 
         startGameButton.gameObject.SetActive(NetworkServer.active);
     }
@@ -42,10 +44,12 @@ public class LobbyUI : MonoBehaviour
         return NetworkClient.localPlayer.GetComponent<LobbyPlayer>();
     }
 
-    void Update()
+      void Update()
     {
         LobbyPlayer.All.RemoveAll(p => p == null);
         LobbyPlayer me = Me();
+
+        LobbyPlayer host = LobbyPlayer.All.Find(p => p.isHostPlayer);
 
         for (int i = 0; i < characterButtons.Length; i++)
         {
@@ -56,7 +60,7 @@ public class LobbyUI : MonoBehaviour
             {
                 label += "\n<size=70%>available</size>";
                 characterButtons[i].image.color = freeColor;
-                characterButtons[i].interactable = true;
+                characterButtons[i].interactable = (host != null && !host.randomAssign);
             }
             else if (owner == me)
             {
@@ -82,9 +86,9 @@ public class LobbyUI : MonoBehaviour
             if (s < players.Count)
             {
                 LobbyPlayer p = players[s];
-                string name = $"Player {p.playerNumber}";
-                if (p.isHostPlayer) name += " (Host)";
-                if (p == me) name += " (You)";
+                string name = $"player {p.playerNumber}";
+                if (p.isHostPlayer) name += " (host)";
+                if (p == me) name += " (you)";
                 string pick = p.HasCharacter ? LobbyPlayer.CharacterNames[p.selectedCharacter] : "choosing...";
                 playerSlots[s].text = $"{name}: {pick}";
             }
@@ -94,17 +98,54 @@ public class LobbyUI : MonoBehaviour
             }
         }
 
-        deselectButton.interactable = me != null && me.HasCharacter;
+        randomAssignToggle.interactable = NetworkServer.active;
+        if (host != null)
+        {
+            
+            randomAssignToggle.SetIsOnWithoutNotify(host.randomAssign);
+        }
+
+        deselectButton.interactable = me != null && me.HasCharacter && (host != null && !host.randomAssign);
 
         bool allPicked = LobbyPlayer.EveryoneHasPicked();
-        startGameButton.interactable = allPicked;
-
-        if (statusText != null)
+        
+        if (host != null)
         {
-            if (NetworkServer.active)
-                statusText.text = allPicked ? "START GAME MF" : "pick characters mfs";
-            else
-                statusText.text = "host needs to start this mf";
+            startGameButton.interactable = allPicked || host.randomAssign;
+        }
+
+        if (statusText != null && host != null)
+        {
+            if (NetworkServer.active) 
+            {
+                if (host.randomAssign) 
+                {
+                    statusText.text = "your dudes are gonna be randomly assigned rn bro. start whenever bro.";
+                }
+                else if (allPicked) 
+                {
+                    statusText.text = "START GAME MF";
+                }
+                else 
+                {
+                    statusText.text = "everyone needs to choose their mf characters.";
+                }
+            } 
+            else 
+            {
+                if (host.randomAssign)
+                {
+                    statusText.text = "host is setting up mfing random characters...";
+                }
+                else if (!allPicked)
+                {
+                    statusText.text = "SOMEBODY gotta pick...";
+                }
+                else
+                {
+                    statusText.text = "host needs to start this mf";
+                }
+            }
         }
     }
 }
