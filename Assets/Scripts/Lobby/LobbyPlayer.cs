@@ -76,6 +76,7 @@ public class LobbyPlayer : NetworkBehaviour
 
         foreach (LobbyPlayer p in All) {
             if (p != null) {
+               // OUTDATED DONT EVEN BOTHER HERE BYE BYE KEEP GOING
                //DontDestroyOnLoad(p.gameObject);
             }
         }

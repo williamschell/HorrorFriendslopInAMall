@@ -182,7 +182,12 @@ MonoBehaviour:
   playerPrefab: {fileID: 2344873124963779485, guid: d1bc9757357b41b48aca70516e558610, type: 3}
   autoCreatePlayer: 1
   playerSpawnMethod: 0
-  spawnPrefabs: []
+  spawnPrefabs:
+  - {fileID: 5895953543928037704, guid: 86e179081bf573042a1b03e59a1c5ed8, type: 3}
+  - {fileID: 5895953543928037704, guid: 9839cdbe613d3f546a270c442be8149e, type: 3}
+  - {fileID: 5353906685972267264, guid: 8c99b0bf9d7f48b45ab2f335a0475533, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
   exceptionsDisconnect: 1
   snapshotSettings:
     bufferTimeMultiplier: 2

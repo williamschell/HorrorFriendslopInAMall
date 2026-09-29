@@ -20,4 +20,8 @@ public class Alien : NetworkBehaviour
             gm.AddProof(Time.deltaTime);
         }
     }
+
+
+
+    
 }
