@@ -7,6 +7,8 @@ public class LobbyPlayer : NetworkBehaviour
     public static readonly string[] CharacterNames =
         { "Dave", "Investigator", "Alien", "Influencer", "Security Guard" };
 
+    public const int AlienIndex = 2;
+
     // list of lobby playas
     public static readonly List<LobbyPlayer> All = new List<LobbyPlayer>();
 
@@ -23,7 +25,11 @@ public class LobbyPlayer : NetworkBehaviour
         isHostPlayer = connectionToClient == NetworkServer.localConnection;
     }
 
-    public override void OnStartClient() { All.Add(this); }
+    public override void OnStartClient()
+    {
+        All.RemoveAll(p => p == null);
+        All.Add(this);
+    }
     public override void OnStopClient() { All.Remove(this); }
 
 
@@ -73,8 +79,7 @@ public class LobbyPlayer : NetworkBehaviour
                 DontDestroyOnLoad(p.gameObject);
             }
         }
-
-        NetworkManager.singleton.ServerChangeScene("Game");
+        ((LobbyNetworkManager)NetworkManager.singleton).StartGameFromLobby();
     }
 
 
