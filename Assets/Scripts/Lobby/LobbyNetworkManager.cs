@@ -9,6 +9,7 @@ public class LobbyNetworkManager : NetworkManager
     [Header("game scnee")]
     public string gameSceneName = "Game";
 
+    // dave, investigator, alien, influencer, security guard <- THIS ORDER, IMPORTANT!!!
     [Header("prefab for each character")]
     public GameObject[] characterPrefabs = new GameObject[5];
 

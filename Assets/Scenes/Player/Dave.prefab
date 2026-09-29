@@ -258,6 +258,11 @@ MonoBehaviour:
   GroundLayers:
     serializedVersion: 2
     m_Bits: 0
+  crouchSpeed: 2.5
+  crouchSpeedMultiplier: 0.5
+  crouchHeightPercentage: 0.1
+  crouchTransitionSpeed: 10
+  crouchView: {fileID: 0}
   CinemachineCameraTarget: {fileID: 1748245752652160177}
   TopClamp: 90
   BottomClamp: -90

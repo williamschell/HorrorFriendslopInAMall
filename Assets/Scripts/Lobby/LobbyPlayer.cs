@@ -76,7 +76,7 @@ public class LobbyPlayer : NetworkBehaviour
 
         foreach (LobbyPlayer p in All) {
             if (p != null) {
-                DontDestroyOnLoad(p.gameObject);
+               //DontDestroyOnLoad(p.gameObject);
             }
         }
         ((LobbyNetworkManager)NetworkManager.singleton).StartGameFromLobby();
