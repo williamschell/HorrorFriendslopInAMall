@@ -30,11 +30,12 @@ public class LobbyPlayer : NetworkBehaviour
     [Command]
     public void CmdSelectCharacter(int index)
     {
-        if (randomAssign == true) return;
+        LobbyPlayer host = All.Find(p => p.isHostPlayer);
+        if (host != null && host.randomAssign == true) return;
+        
         if (index < 0 || index >= CharacterNames.Length) return;
 
         LobbyPlayer owner = FindOwnerOf(index);
-        //does somebody already own this character?
         if (owner != null && owner != this) return;
 
         selectedCharacter = index;
