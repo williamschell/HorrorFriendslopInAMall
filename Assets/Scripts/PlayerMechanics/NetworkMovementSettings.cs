@@ -15,7 +15,7 @@ public class NetworkMovementSettings : NetworkBehaviour
     public float RotationSpeed = 1.0f;
     [Tooltip("accel & decel")]
     public float SpeedChangeRate = 10.0f;
-    public StaminaBar staminaBar;
+    [SerializeField] private NetworkStaminaBar staminaBar;
     public float runStaminaDrain = 1.0f;
 
     [Space(10)]
@@ -176,7 +176,7 @@ public class NetworkMovementSettings : NetworkBehaviour
     private void Move()
     {
         // set target speed based on move speed, sprint speed, and if sprint is pressed
-        float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+        float targetSpeed = MoveSpeed;
        
        // set target speed based on move speed, crouch speed, and if crouch is pressed
         bool isCrouching = targetHeight < standHeight;
@@ -185,75 +185,115 @@ public class NetworkMovementSettings : NetworkBehaviour
         {
             targetSpeed = crouchSpeed;
         }
-        // no input > set speed to 0
-        if(_input.move == Vector2.zero) targetSpeed = 0.0f;
 
-        // refrencing current horizontal velocity
-        float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
-
-        float speedOffset = 0.1f;
-        float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
-
-        // accel or decel to target speed
-        if(currentHorizontalSpeed < targetSpeed - speedOffset || currentHorizontalSpeed > targetSpeed + speedOffset)
+        else if(_input.sprint && _input.move != Vector2.zero)
         {
-            // curved, realistic result
-            // T in Lerp is clamped, don't need to clamp speed
-            _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
-
-            // round speed to 3 decimal
-            _speed = Mathf.Round(_speed * 1000f) / 1000f;
-        }
-        else
-        {
-            _speed = targetSpeed;
-        }
-         // if input says sprinting
-            // THEN ask Stamina Bar, do we have sufficient stamina to sprint?
-            // IF YES, tell Stamina Bar to use Stamina
-                // THEN set targetSpeed (currentSpeed) to SprintSpeed
-                // IF NO, set targetSpeed to moveSpeed
-            // IF input NOT sprinting, set targetSpeed to moveSpeed
-        if(_input.sprint && _input.move != Vector2.zero)
-        {
+            // check stamina before sprint
             float activeDrain = runStaminaDrain * Time.deltaTime;
             bool canRun = staminaBar.HasSufficientStamina(activeDrain);
 
             if (canRun)
             {
-            //Debug.Log("yessir");
-                _speed = SprintSpeed;
-                staminaBar.UseStamina(runStaminaDrain);
+                targetSpeed = SprintSpeed;
+                staminaBar.CmdUseStamina(activeDrain);
             }
             else
             {
-               // Debug.Log("too tired");
-               _speed = MoveSpeed;
+                targetSpeed = MoveSpeed;
             }
         }
+
+        if (_input.move == Vector2.zero) 
+        {
+            targetSpeed = 0.0f;
+        }
+
+        float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
+
+        float speedOffset = 0.1f;
+        float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
+
+        if (currentHorizontalSpeed < targetSpeed - speedOffset || currentHorizontalSpeed > targetSpeed +speedOffset)
+        {
+            _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
+            _speed = Mathf.Round(_speed *1000f) / 1000f;
+        }
         else
         {
-            _speed = MoveSpeed;
+            _speed = targetSpeed;
         }
-            
 
-        // normalise input direction
-        Vector3 inputDirection = new Vector3(_input.move.x,0.0f, _input.move.y). normalized;
-
-        // Vector2's != operator uses approximation so not floating point error prone; cheaper than magnitude
-        // rotate the player when the player is moving if move input
+        Vector3 inputDirection = Vector3.zero;
         if (_input.move != Vector2.zero)
         {
-            // move
-            inputDirection = transform.right * _input.move.x + transform.forward *_input.move.y;
+            inputDirection = transform.right * _input.move.x + transform.forward * _input.move.y;
         }
-        else
-        {
-            inputDirection = Vector3.zero;
-        }
+
+        _controller.Move(inputDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+
+        // float speedOffset = 0.1f;
+        // float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
+
+        // // accel or decel to target speed
+        // if(currentHorizontalSpeed < targetSpeed - speedOffset || currentHorizontalSpeed > targetSpeed + speedOffset)
+        // {
+        //     // curved, realistic result
+        //     // T in Lerp is clamped, don't need to clamp speed
+        //     _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
+
+        //     // round speed to 3 decimal
+        //     _speed = Mathf.Round(_speed * 1000f) / 1000f;
+        // }
+        // else
+        // {
+        //     _speed = targetSpeed;
+        // }
+        //  // if input says sprinting
+        //     // THEN ask Stamina Bar, do we have sufficient stamina to sprint?
+        //     // IF YES, tell Stamina Bar to use Stamina
+        //         // THEN set targetSpeed (currentSpeed) to SprintSpeed
+        //         // IF NO, set targetSpeed to moveSpeed
+        //     // IF input NOT sprinting, set targetSpeed to moveSpeed
+        // if(_input.sprint && _input.move != Vector2.zero)
+        // {
+        //     float activeDrain = runStaminaDrain * Time.deltaTime;
+        //     bool canRun = staminaBar.HasSufficientStamina(activeDrain);
+
+        //     if (canRun)
+        //     {
+        //     //Debug.Log("yessir");
+        //         _speed = SprintSpeed;
+        //         staminaBar.UseStamina(runStaminaDrain);
+        //     }
+        //     else
+        //     {
+        //        // Debug.Log("too tired");
+        //        _speed = MoveSpeed;
+        //     }
+        // }
+        // else
+        // {
+        //     _speed = MoveSpeed;
+        // }
+            
+
+        // // normalise input direction
+        // Vector3 inputDirection = new Vector3(_input.move.x,0.0f, _input.move.y). normalized;
+
+        // // Vector2's != operator uses approximation so not floating point error prone; cheaper than magnitude
+        // // rotate the player when the player is moving if move input
+        // if (_input.move != Vector2.zero)
+        // {
+        //     // move
+        //     inputDirection = transform.right * _input.move.x + transform.forward *_input.move.y;
+        // }
+        // else
+        // {
+        //     inputDirection = Vector3.zero;
+        // }
         
-        // move player
-        _controller.Move(inputDirection.normalized * (_speed *Time.deltaTime) + new Vector3( 0.0f, _verticalVelocity, 0.01f) *Time.deltaTime);
+        // // move player
+        // _controller.Move(inputDirection.normalized * (_speed *Time.deltaTime) + new Vector3( 0.0f, _verticalVelocity, 0.01f) *Time.deltaTime);
     }
 
     private void JumpAndGravity()
