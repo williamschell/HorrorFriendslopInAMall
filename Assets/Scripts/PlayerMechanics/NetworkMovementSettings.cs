@@ -129,6 +129,14 @@ public class NetworkMovementSettings : NetworkBehaviour
 
     }
 
+        public override void OnStartLocalPlayer()
+    {
+        if (CinemachineCameraTarget != null) {
+            CinemachineCameraTarget.gameObject.SetActive(true);
+            Debug.Log("camera SHOULD be on....", CinemachineCameraTarget);
+        }
+    }
+
     private void Update()
     {
         if (!isLocalPlayer) return;
@@ -149,6 +157,7 @@ public class NetworkMovementSettings : NetworkBehaviour
         // set sphere position with offset
         Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
         Grounded = Physics.CheckSphere(spherePosition, GroundRadius, GroundLayers, QueryTriggerInteraction.Ignore);
+        //Gizmos.DrawSphere(spherePosition, GroundRadius);
     }
 
     private void CameraRotation()
@@ -298,21 +307,23 @@ public class NetworkMovementSettings : NetworkBehaviour
 
     private void JumpAndGravity()
     {
+        Debug.Log("Movement settings jump and gravity called... grounded: " + Grounded);  
         if (Grounded)
         {
+            Debug.Log("Movement settings grounded is true");  
             // reset fall timeout timer
             _fallTimeDelta = FallTimeout;
 
             // stop velecity dropping infinitely when grounded
-            if (_verticalVelocity <0.0f)
-            {
-                _verticalVelocity = -2f;
-            }
+            // if (_verticalVelocity <0.0f)
+            // {
+            //     _verticalVelocity = -2f;
+            // }
 
             // jump
-            if (_input.jump && _jumpTimeoutDelta <=0.0f)
+            if (_input.jump/*&& _jumpTimeoutDelta <=0.0f*/)
             {
-                // square root of H * -2 * G = how much velocity needed to reach desired height
+                Debug.Log("Movement settings jump is true");             // square root of H * -2 * G = how much velocity needed to reach desired height
                 _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
             }
 
