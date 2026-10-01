@@ -129,6 +129,14 @@ public class NetworkMovementSettings : NetworkBehaviour
 
     }
 
+        public override void OnStartLocalPlayer()
+    {
+        if (CinemachineCameraTarget != null) {
+            CinemachineCameraTarget.gameObject.SetActive(true);
+            Debug.Log("camera SHOULD be on....", CinemachineCameraTarget);
+        }
+    }
+
     private void Update()
     {
         if (!isLocalPlayer) return;

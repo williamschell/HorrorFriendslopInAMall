@@ -32,6 +32,7 @@ public class StaminaBar : MonoBehaviour
 
     void Update()
     {
+
        if(staminaSlider != null)
         {
         staminaSlider.value = currentStamina / maxStamina;
