@@ -50,6 +50,7 @@ public class NetworkGetAround: NetworkBehaviour
         if (!isLocalPlayer) return;
 
         move = value.Get<Vector2>();
+        Debug.Log("move" + jump);
     }
 
     public void OnLook(InputValue value)
@@ -68,11 +69,15 @@ public class NetworkGetAround: NetworkBehaviour
             if (!isLocalPlayer) return;
 
 			jump = value.isPressed;
+            Debug.Log("jump" + jump);
 		}
 
 	public void OnSprint(InputValue value)
 		{
+            if(!isLocalPlayer) return;
+
 			sprint = value.isPressed;
+            Debug.Log("sprint" + sprint);
 		}
 
     public void OnCrouch(InputValue value)
@@ -80,6 +85,7 @@ public class NetworkGetAround: NetworkBehaviour
             if (!isLocalPlayer) return;
 
             crouch = value.isPressed;
+            Debug.Log("crouch" + crouch);
         }
 #endif
 

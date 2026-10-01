@@ -42,7 +42,7 @@
                     "id": "624c7bd8-859a-47d5-a862-0fa7ea681439",
                     "expectedControlType": "",
                     "processors": "",
-                    "interactions": "",
+                    "interactions": "Hold",
                     "initialStateCheck": false,
                     "priority": 0
                 },
@@ -53,6 +53,16 @@
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Jump",
+                    "type": "Button",
+                    "id": "c66bef77-a07a-467b-bb52-0230726a2011",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Press",
                     "initialStateCheck": false,
                     "priority": 0
                 }
@@ -302,12 +312,12 @@
                 },
                 {
                     "name": "",
-                    "id": "6c223512-fb63-4402-99bb-e3dfde9a92f4",
-                    "path": "",
-                    "interactions": "",
+                    "id": "07db5130-0a54-488a-b15e-bf7fe951d913",
+                    "path": "<Keyboard>/space",
+                    "interactions": "Press",
                     "processors": "",
-                    "groups": "",
-                    "action": "Crouch",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Jump",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
