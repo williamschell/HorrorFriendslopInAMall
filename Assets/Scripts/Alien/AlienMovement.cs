@@ -31,10 +31,8 @@ public class AlienMovement : NetworkBehaviour
     public override void OnStartLocalPlayer()
     {
         if (cameraRoot != null) {
-            Debug.Log(cameraRoot.gameObject.activeSelf);
             cameraRoot.gameObject.SetActive(true);
-            Debug.Log(cameraRoot.gameObject.activeSelf);
-            Debug.Log("camera SHOULD be on....", cameraRoot);
+
         }
         if (model != null) model.SetActive(false);
 
@@ -44,8 +42,6 @@ public class AlienMovement : NetworkBehaviour
 
     void Update()
     {
-        Debug.Log("test " + cameraRoot.gameObject.activeSelf);
-        
         if (!isLocalPlayer) return;
         
         Keyboard keyboard = Keyboard.current;
@@ -58,6 +54,8 @@ public class AlienMovement : NetworkBehaviour
         if (Cursor.lockState == CursorLockMode.Locked) Look(mouse);
         Move(keyboard);
     }
+
+
 
     void Look(Mouse mouse)
     {
