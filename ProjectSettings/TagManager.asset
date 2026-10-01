@@ -13,7 +13,11 @@ TagManager:
   - Alien
   - Water
   - UI
+<<<<<<< HEAD
   - Ground
+=======
+  - Human
+>>>>>>> 746324a327fca5b88f63e19f157b1afc525d07d3
   - 
   - 
   - 
