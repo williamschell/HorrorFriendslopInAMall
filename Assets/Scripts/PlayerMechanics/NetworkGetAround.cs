@@ -44,50 +44,50 @@ public class NetworkGetAround: NetworkBehaviour
 
     #region Unity Input System Events
 
-#if ENABLE_INPUT_SYSTEM
-    public void OnMove(InputValue value)
-    {
-        if (!isLocalPlayer) return;
-
-        move = value.Get<Vector2>();
-        Debug.Log("move" + jump);
-    }
-
-    public void OnLook(InputValue value)
-		{
-            if (!isLocalPlayer) return;
-
-
-			if(cursorLook)
-			{
-				look = value.Get<Vector2>();
-			}
-		}
-
-	public void OnJump(InputValue value)
-	    {
-            if (!isLocalPlayer) return;
-
-			jump = value.isPressed;
-            Debug.Log("jump" + jump);
-		}
-
-	public void OnSprint(InputValue value)
-		{
-            if(!isLocalPlayer) return;
-
-			sprint = value.isPressed;
-            Debug.Log("sprint" + sprint);
-		}
-
-    public void OnCrouch(InputValue value)
+    #if ENABLE_INPUT_SYSTEM
+        public void OnMove(InputValue value)
         {
             if (!isLocalPlayer) return;
 
-            crouch = value.isPressed;
-            Debug.Log("crouch" + crouch);
+            move = value.Get<Vector2>();
+            Debug.Log("move" + jump);
         }
-#endif
+
+        public void OnLook(InputValue value)
+            {
+                if (!isLocalPlayer) return;
+
+
+                if(cursorLook)
+                {
+                    look = value.Get<Vector2>();
+                }
+            }
+
+        public void OnJump(InputValue value)
+            {
+                if (!isLocalPlayer) return;
+
+                jump = value.isPressed;
+                Debug.Log("jump" + jump);
+            }
+
+        public void OnSprint(InputValue value)
+            {
+                if(!isLocalPlayer) return;
+
+                sprint = value.isPressed;
+                Debug.Log("sprint" + sprint);
+            }
+
+        public void OnCrouch(InputValue value)
+            {
+                if (!isLocalPlayer) return;
+
+                crouch = value.isPressed;
+                Debug.Log("crouch" + crouch);
+            }
+    #endif
 
     #endregion
 
