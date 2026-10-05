@@ -170,7 +170,7 @@ Transform:
   m_GameObject: {fileID: 5895953543928037704}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -363,6 +363,10 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+  staminaSlider: {fileID: 0}
+  maxStamina: 100
+  minStamina: 0
+  recharge: 15
 --- !u!114 &3719788103040918374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -460,15 +464,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 8c4170d07baa7b640b65b16fee7885d5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.35354
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8c4170d07baa7b640b65b16fee7885d5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.24747002
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8c4170d07baa7b640b65b16fee7885d5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.35354
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8c4170d07baa7b640b65b16fee7885d5, type: 3}
       propertyPath: m_LocalRotation.w

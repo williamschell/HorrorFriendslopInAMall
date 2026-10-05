@@ -42,31 +42,52 @@ public class NetworkGetAround: NetworkBehaviour
 
     #endregion
 
+    // --- ADDED NETWORK-SAFE HARDWARE FALLBACK LAYER ---
+    void Update()
+    {
+        // Only verify hardware states for the client sitting at this keyboard
+        if(!isLocalPlayer) return;
+        
+        // EMERGENCY OVERRIDES: If the Input System fails to fire its release phase,
+        // we check the raw physical keyboard state to prevent stuck loops [14, 15]
+        if (sprint && !Input.GetKey(KeyCode.LeftShift))
+        {
+            sprint = false;
+            Debug.Log("[HARDWARE CORRECTION] Sprint forced to false");
+        }
+
+        if (crouch && !Input.GetKey(KeyCode.LeftControl))
+        {
+            crouch = false;
+            Debug.Log("[HARDWARE CORRECTION] Crouch forced to false");
+        }
+    }
+
     #region Unity Input System Events
 
     #if ENABLE_INPUT_SYSTEM
         public void OnMove(InputValue value)
         {
-            if (!isLocalPlayer) return;
+            // if (!isLocalPlayer) return;
 
             move = value.Get<Vector2>();
-            Debug.Log("move" + jump);
+            Debug.Log("move" + move);
         }
 
         public void OnLook(InputValue value)
+        {
+            // if (!isLocalPlayer) return;
+
+
+            if(cursorLook)
             {
-                if (!isLocalPlayer) return;
-
-
-                if(cursorLook)
-                {
-                    look = value.Get<Vector2>();
-                }
+                look = value.Get<Vector2>();
             }
+        }
 
         public void OnJump(InputValue value)
             {
-                if (!isLocalPlayer) return;
+                // if (!isLocalPlayer) return;
 
                 jump = value.isPressed;
                 Debug.Log("jump" + jump);
@@ -74,19 +95,22 @@ public class NetworkGetAround: NetworkBehaviour
 
         public void OnSprint(InputValue value)
             {
-                if(!isLocalPlayer) return;
+                // if(!isLocalPlayer) return;
 
                 sprint = value.isPressed;
-                Debug.Log("sprint" + sprint);
+                Debug.Log("sprint callback: " + sprint);
             }
 
         public void OnCrouch(InputValue value)
-            {
-                if (!isLocalPlayer) return;
+        {
+            // Fetch the raw numeric input value (1.0f when held down, 0.0f when released)
+            float rawValue = value.Get<float>();
+            
+            // Convert it to a clean boolean state
+            crouch = rawValue > 0.5f;
 
-                crouch = value.isPressed;
-                Debug.Log("crouch" + crouch);
-            }
+            Debug.Log("crouch callback: " + crouch);        }
+
     #endif
 
     #endregion

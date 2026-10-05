@@ -1,24 +1,26 @@
-using NUnit.Framework;
 using UnityEngine;
 using Mirror;
 using UnityEngine.UI;
 
-
 public class NetworkStaminaBar : NetworkBehaviour
 {
-        [Header("UI Refrence")]
+    [Header("UI Reference")]
     public Slider staminaSlider;
 
-        [Header("stamina Stats")]
-    
+    [Header("Stamina Stats")]
     public float maxStamina = 100f;
     public float minStamina = 0f;
+    public float runStaminaDrain = 20f;  // Amount lost per second
+    public float rechargeRate = 15f;     // Amount gained per second
+    
+    // Tracks current stamina across the network
     [SyncVar(hook = nameof(OnStaminaChanged))]
     private float currentStamina;
     public float CurrentStamina => currentStamina;
-    //public float drainRate = 20f;
-    public float recharge = 15;
-    private bool isExhausted;
+
+    // Tracks whether this player is actively sprinting on the server
+    [SyncVar] 
+    private bool isSprintingServerState;
 
     public override void OnStartServer()
     {
@@ -26,54 +28,59 @@ public class NetworkStaminaBar : NetworkBehaviour
         currentStamina = maxStamina;
     }
 
-    void Start()
+    public override void OnStartLocalPlayer()
     {
-        if (!isLocalPlayer && staminaSlider !=null) 
-        {
-            staminaSlider.gameObject.SetActive(false);
-            return;
-        }
+        base.OnStartLocalPlayer();
 
-        Debug.Log("Tired");
-        if (staminaSlider != null)
+        // Dynamically locate the stamina slider template sitting in the main game scene UI canvas
+        GameObject uiObject = GameObject.FindWithTag("StaminaUI");
+        if (uiObject != null)
         {
-            staminaSlider.maxValue = 1f;
-            staminaSlider. value = currentStamina / maxStamina;
+            staminaSlider = uiObject.GetComponent<Slider>();
+            staminaSlider.maxValue = 1f; // Lock scale between 0 and 1 for normalized percentages
+            staminaSlider.value = currentStamina / maxStamina;
         }
     }
 
-    private void OnStaminaChanged(float oldStamina, float newStamina)
+    // Called by the movement script to update the server on intent changes
+    [Command]
+    public void CmdSetSprintingState(bool sprinting)
     {
-        if (staminaSlider != null && maxStamina > 0f)
-        {
-            staminaSlider.value = newStamina/maxStamina;
-        }
+        isSprintingServerState = sprinting;
     }
 
-    public bool HasSufficientStamina(float staminaRequest)
+    void Update()
     {
-        if (currentStamina > staminaRequest)
+        // Continuous math checks are handled exclusively on the server to prevent desyncs/cheating
+        if (isServer)
         {
-            Debug.Log("can run");
-            return true;
-        }
-        else
-        {
-            Debug.Log("can't run");
-            return false;
+            CalculateStaminaOnServer();
         }
     }
 
     [Server]
-    public void UseStamina(float staminaUsageAmount)
+    private void CalculateStaminaOnServer()
     {
-        Debug.Log("Listen");
-        currentStamina = Mathf.Clamp(currentStamina - staminaUsageAmount, minStamina, maxStamina);
+        if (isSprintingServerState && currentStamina > minStamina)
+        {
+            currentStamina -= runStaminaDrain * Time.deltaTime;
+        }
+        else
+        {
+            // Recharges if not holding sprint OR if stamina fully hit zero (exhausted)
+            isSprintingServerState = false; 
+            currentStamina += rechargeRate * Time.deltaTime;
+        }
+
+        currentStamina = Mathf.Clamp(currentStamina, minStamina, maxStamina);
     }
 
-    [Command]
-    public void CmdUseStamina(float staminaUsageAmount)
+    // Fires instantly across clients whenever currentStamina updates on the server
+    private void OnStaminaChanged(float oldStamina, float newStamina)
     {
-        UseStamina(staminaUsageAmount);
+        if (isLocalPlayer && staminaSlider != null && maxStamina > 0f)
+        {
+            staminaSlider.value = newStamina / maxStamina;
+        }
     }
 }

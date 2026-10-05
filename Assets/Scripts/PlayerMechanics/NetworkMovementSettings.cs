@@ -99,11 +99,35 @@ public class NetworkMovementSettings : NetworkBehaviour
         }
     }
 
+    void Awake()
+{
+    _controller = GetComponent<CharacterController>();
+    staminaBar = GetComponent<NetworkStaminaBar>();
+    _input = GetComponent<NetworkGetAround>();
+    
+    // Clear inputs on clones right away
+    if (!isLocalPlayer && _input != null)
+    {
+        _input.crouch = false;
+        _input.sprint = false;
+        _input.jump = false;
+    }
+}
+
     private void Start()
     {
         _controller = GetComponent<CharacterController>();
         _input = GetComponent<NetworkGetAround>();
+       
+       if (!isLocalPlayer) return;
+    if (_controller != null && _controller.height > 0.1f)
+    {
         standHeight = _controller.height;
+    }
+    else
+    {
+        standHeight = 2.0f; // Standard Unity character controller height
+    }
         targetHeight = standHeight;
 
 #if ENABLE_INPUT_SYSTEM
@@ -141,10 +165,11 @@ public class NetworkMovementSettings : NetworkBehaviour
     {
         if (!isLocalPlayer) return;
         
-        JumpAndGravity();
         GroundedCheck();
-        Move();
         Crouch();
+        JumpAndGravity();
+        Move();
+        
     }
 
     private void LateUpdate()
@@ -157,8 +182,19 @@ public class NetworkMovementSettings : NetworkBehaviour
         // set sphere position with offset
         Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
         Grounded = Physics.CheckSphere(spherePosition, GroundRadius, GroundLayers, QueryTriggerInteraction.Ignore);
-        //Gizmos.DrawSphere(spherePosition, GroundRadius);
     }
+
+    private void OnDrawGizmosSelected()
+{
+    Color transparentGreen = new Color(0.0f, 1.0f, 0.0f, 0.35f);
+    Color transparentRed = new Color(1.0f, 0.0f, 0.0f, 0.35f);
+
+    // Turn green if grounded, red if flying/floating
+    Gizmos.color = Grounded ? transparentGreen : transparentRed;
+
+    Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
+    Gizmos.DrawSphere(spherePosition, GroundRadius);
+}
 
     private void CameraRotation()
     {
@@ -182,50 +218,59 @@ public class NetworkMovementSettings : NetworkBehaviour
         }
     }
 
-    private void Move()
+private void Move()
     {
-        // set target speed based on move speed, sprint speed, and if sprint is pressed
+        // Set target speed based on move speed, sprint speed, and if sprint is pressed
         float targetSpeed = MoveSpeed;
        
-       // set target speed based on move speed, crouch speed, and if crouch is pressed
-        bool isCrouching = targetHeight < standHeight;
+        // Set target speed based on move speed, crouch speed, and if crouch is pressed
+        bool isCrouching = targetHeight < (standHeight - 0.05f);
         
-        if(isCrouching)
+        if (isCrouching)
         {
             targetSpeed = crouchSpeed;
+            staminaBar.CmdSetSprintingState(false); // Can't sprint while crouching
+       
+            if (_input.sprint) Debug.LogWarning("Cannot sprint because the script thinks you are CROUCHING!");
+
         }
-
-        else if(_input.sprint && _input.move != Vector2.zero)
+        else if (_input.sprint && _input.move != Vector2.zero)
         {
-            // check stamina before sprint
-            float activeDrain = runStaminaDrain * Time.deltaTime;
-            bool canRun = staminaBar.HasSufficientStamina(activeDrain);
-
-            if (canRun)
+            // Read the local client copy of the SyncVar property
+            if (staminaBar.CurrentStamina > 0.05f) 
             {
                 targetSpeed = SprintSpeed;
-                staminaBar.CmdUseStamina(activeDrain);
+                staminaBar.CmdSetSprintingState(true); // Alert the server we are running
+                Debug.Log("Movement script SUCCESSFULLY activated Sprint Speed!");
             }
             else
             {
                 targetSpeed = MoveSpeed;
+                staminaBar.CmdSetSprintingState(false); // Stop running out of stamina
+                Debug.Log("Sprint failed: Not enough stamina.");
             }
+        }
+        else
+        {
+            // Default condition: We aren't trying to run, notify server to recharge
+            staminaBar.CmdSetSprintingState(false);
         }
 
         if (_input.move == Vector2.zero) 
         {
             targetSpeed = 0.0f;
+            staminaBar.CmdSetSprintingState(false); // Can't sprint if stationary
         }
 
+        // --- Your Existing Movement Physics Continues Below ---
         float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
-
         float speedOffset = 0.1f;
         float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
 
-        if (currentHorizontalSpeed < targetSpeed - speedOffset || currentHorizontalSpeed > targetSpeed +speedOffset)
+        if (currentHorizontalSpeed < targetSpeed - speedOffset || currentHorizontalSpeed > targetSpeed + speedOffset)
         {
             _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
-            _speed = Mathf.Round(_speed *1000f) / 1000f;
+            _speed = Mathf.Round(_speed * 1000f) / 1000f;
         }
         else
         {
@@ -239,70 +284,6 @@ public class NetworkMovementSettings : NetworkBehaviour
         }
 
         _controller.Move(inputDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
-
-        // float speedOffset = 0.1f;
-        // float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
-
-        // // accel or decel to target speed
-        // if(currentHorizontalSpeed < targetSpeed - speedOffset || currentHorizontalSpeed > targetSpeed + speedOffset)
-        // {
-        //     // curved, realistic result
-        //     // T in Lerp is clamped, don't need to clamp speed
-        //     _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
-
-        //     // round speed to 3 decimal
-        //     _speed = Mathf.Round(_speed * 1000f) / 1000f;
-        // }
-        // else
-        // {
-        //     _speed = targetSpeed;
-        // }
-        //  // if input says sprinting
-        //     // THEN ask Stamina Bar, do we have sufficient stamina to sprint?
-        //     // IF YES, tell Stamina Bar to use Stamina
-        //         // THEN set targetSpeed (currentSpeed) to SprintSpeed
-        //         // IF NO, set targetSpeed to moveSpeed
-        //     // IF input NOT sprinting, set targetSpeed to moveSpeed
-        // if(_input.sprint && _input.move != Vector2.zero)
-        // {
-        //     float activeDrain = runStaminaDrain * Time.deltaTime;
-        //     bool canRun = staminaBar.HasSufficientStamina(activeDrain);
-
-        //     if (canRun)
-        //     {
-        //     //Debug.Log("yessir");
-        //         _speed = SprintSpeed;
-        //         staminaBar.UseStamina(runStaminaDrain);
-        //     }
-        //     else
-        //     {
-        //        // Debug.Log("too tired");
-        //        _speed = MoveSpeed;
-        //     }
-        // }
-        // else
-        // {
-        //     _speed = MoveSpeed;
-        // }
-            
-
-        // // normalise input direction
-        // Vector3 inputDirection = new Vector3(_input.move.x,0.0f, _input.move.y). normalized;
-
-        // // Vector2's != operator uses approximation so not floating point error prone; cheaper than magnitude
-        // // rotate the player when the player is moving if move input
-        // if (_input.move != Vector2.zero)
-        // {
-        //     // move
-        //     inputDirection = transform.right * _input.move.x + transform.forward *_input.move.y;
-        // }
-        // else
-        // {
-        //     inputDirection = Vector3.zero;
-        // }
-        
-        // // move player
-        // _controller.Move(inputDirection.normalized * (_speed *Time.deltaTime) + new Vector3( 0.0f, _verticalVelocity, 0.01f) *Time.deltaTime);
     }
 
     private void JumpAndGravity()
@@ -315,16 +296,18 @@ public class NetworkMovementSettings : NetworkBehaviour
             _fallTimeDelta = FallTimeout;
 
             // stop velecity dropping infinitely when grounded
-            // if (_verticalVelocity <0.0f)
-            // {
-            //     _verticalVelocity = -2f;
-            // }
+            if (_verticalVelocity <0.0f)
+            {
+                _verticalVelocity = -2f;
+            }
 
             // jump
-            if (_input.jump/*&& _jumpTimeoutDelta <=0.0f*/)
+            if (_input.jump && _jumpTimeoutDelta <=0.0f)
             {
                 Debug.Log("Movement settings jump is true");             // square root of H * -2 * G = how much velocity needed to reach desired height
                 _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+
+                _input.jump = false; // Reset jump input to prevent continuous jumping
             }
 
             // jump timeout
@@ -356,47 +339,55 @@ public class NetworkMovementSettings : NetworkBehaviour
     }
 
 
-     private void Crouch()
+private void Crouch()
+{
+    if (_input.crouch)
     {
-        if (_input. crouch)
-        {
-            targetHeight = standHeight * crouchHeightPercentage;
+        targetHeight = standHeight * crouchHeightPercentage;
+    }
+    else
+    {
+        targetHeight = standHeight;
+    }
+    
+    // Smoothly adjust character controller height over time
+    float currentHeight = Mathf.Lerp(_controller.height, targetHeight, Time.deltaTime * crouchTransitionSpeed);
+    
+    // If you are NOT pressing crouch, and you are within 0.05 meters of full height, force it to stand up completely!
+    if (!_input.crouch && (standHeight - currentHeight) < 0.05f)    {
+        currentHeight = standHeight;
+    }
+        // If you ARE crouching, and you are close to the target, snap it down cleanly
+    else if (_input.crouch && Mathf.Abs(currentHeight - targetHeight) < 0.05f)
+    {
+        currentHeight = targetHeight;
+    }
+    
+    _controller.height = currentHeight;
 
-        }
-        else
-        {
-            targetHeight = standHeight;
-        }
+    // FIX FLOATING BUG: Adjust center so the player's feet stay locked to the ground
+    float heightDifference = standHeight - currentHeight;
+    _controller.center = new Vector3(0, (standHeight / 2) - (heightDifference / 2), 0);
+
+    // Select destination offset and smoothly transition
+    if(crouchView != null)
+    {
+        Vector3 targetCamPos = (currentHeight < standHeight - 0.05f) ? cameraCrouchposition : cameraStandposition;
+        crouchView.localPosition = Vector3.Lerp(crouchView.localPosition, targetCamPos, Time.deltaTime * crouchTransitionSpeed);
         
-         // Smoothly adjust character controller height over time
-        float currentHeight = Mathf.Lerp(_controller.height, targetHeight, Time.deltaTime * crouchTransitionSpeed);
-        _controller.height = currentHeight;
-
-        // FIX FLOATING BUG: Adjust center so the player's feet stay locked to the ground
-        float heightDifference = standHeight - currentHeight;
-        _controller.center = new Vector3(0, (standHeight / 2) - (heightDifference / 2), 0);
-
-        // Select destination offset and smoothly transition
-        if(crouchView != null)
+        if (Vector3.Distance(crouchView.localPosition, targetCamPos) < 0.01f)
         {
-            Vector3 targetCamPos = (targetHeight < standHeight) ? cameraCrouchposition : cameraStandposition;
-            crouchView. localPosition = Vector3.Lerp(crouchView.localPosition, targetCamPos, Time.deltaTime * crouchTransitionSpeed);
+            crouchView.localPosition = targetCamPos;
         }
-
-        float moveX = Input.GetAxis("Horizontal");
-        float moveZ = Input.GetAxis("Vertical");
-
-        // DYNAMIC SPEED: Check if crouching to choose the correct speed limit
-        // bool isCrouching = targetHeight < originalHeight;
-        // float currentSpeed = isCrouching ? crouchSpeed : walkSpeed;
     }
+}
 
-    private static float ClampAngle(float lfAngle, float lfMin, float lfMax)
-    {
-        if (lfAngle < -360f) lfAngle += 360f;
-        if (lfAngle > 360f) lfAngle -= 360f;
-        return Mathf.Clamp(lfAngle, lfMin, lfMax);
-    }
+private static float ClampAngle(float lfAngle, float lfMin, float lfMax)
+{
+    if (lfAngle < -360f) lfAngle += 360f;
+    if (lfAngle > 360f) lfAngle -= 360f;
+    return Mathf.Clamp(lfAngle, lfMin, lfMax);
+}
 
 
 }
