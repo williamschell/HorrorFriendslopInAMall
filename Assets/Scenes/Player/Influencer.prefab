@@ -2132,7 +2132,8 @@ MonoBehaviour:
   staminaSlider: {fileID: 0}
   maxStamina: 100
   minStamina: 0
-  recharge: 15
+  runStaminaDrain: 20
+  rechargeRate: 15
 --- !u!114 &8966749348515816516
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2192,7 +2193,7 @@ MonoBehaviour:
   SprintSpeed: 10
   RotationSpeed: 1
   SpeedChangeRate: 10
-  staminaBar: {fileID: 0}
+  staminaBar: {fileID: 4837101113963836038}
   runStaminaDrain: 1
   JumpHeight: 1.2
   Gravity: -15
