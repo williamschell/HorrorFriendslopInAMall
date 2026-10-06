@@ -1,0 +1,249 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Mirror;
+
+public class HumanKnockout : NetworkBehaviour
+{
+    public static readonly List<HumanKnockout> All = new List<HumanKnockout>();
+
+    [SyncVar] Vector3 launchDirection;
+    [SyncVar] double wakeUpTime;
+
+    [SyncVar(hook = nameof(OnKnockedOutChanged))]
+    public bool isKnockedOut;
+
+    [Header("knocked out like an mf")]
+    public Behaviour[] disableWhileKnockedOut;
+
+    [Header("body")]
+    public Transform model;
+    public Animator animator;
+
+    [Header("launch")]
+    public float launchForce = 300f;
+    public float launchUpForce = 80f;
+
+    [Header("knockout camera (only on your own screen)")]
+    [Tooltip("this player's camera")]
+    public Transform playerCamera;
+    public float cameraDistance = 3f;
+    public float cameraHeight = 2f;
+    public float cameraSmoothing = 5f;
+
+    public float SecondsLeft => isKnockedOut ? Mathf.Max(0f, (float)(wakeUpTime - NetworkTime.time)) : 0f;
+
+    CharacterController controller;
+    Rigidbody[] bones = new Rigidbody[0];
+    Collider[] boneColliders = new Collider[0];
+    Vector3[] bonePositions;
+    Quaternion[] boneRotations;
+    Transform modelParent;
+    int modelSiblingIndex;
+    Vector3 modelPosition;
+    Quaternion modelRotation;
+    Vector3 modelScale;
+    bool modelWasActive;
+    Vector3 cameraPosition;
+    Quaternion cameraRotation;
+    bool[] wasEnabled;
+
+    bool HasRagdoll => bones.Length > 0;
+
+    Rigidbody Hips => bones[0];
+
+    void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+
+        if (playerCamera != null)
+        {
+            cameraPosition = playerCamera.localPosition;
+            cameraRotation = playerCamera.localRotation;
+        }
+
+        if (model == null) return;
+
+        modelParent = model.parent;
+        modelSiblingIndex = model.GetSiblingIndex();
+        modelPosition = model.localPosition;
+        modelRotation = model.localRotation;
+        modelScale = model.localScale;
+
+        bones = model.GetComponentsInChildren<Rigidbody>(true);
+        if (HasRagdoll) boneColliders = model.GetComponentsInChildren<Collider>(true);
+        bonePositions = new Vector3[bones.Length];
+        boneRotations = new Quaternion[bones.Length];
+        for (int i = 0; i < bones.Length; i++)
+        {
+            bonePositions[i] = bones[i].transform.localPosition;
+            boneRotations[i] = bones[i].transform.localRotation;
+        }
+
+        SetRagdoll(false);
+    }
+
+    void OnDestroy()
+    {
+        if (model != null && model.parent != modelParent) Destroy(model.gameObject);
+    }
+
+    public override void OnStartServer() { All.Add(this); }
+    public override void OnStopServer() { All.Remove(this); }
+
+    [Server]
+    public void KnockOut(float seconds, Vector3 hitDirection)
+    {
+        if (isKnockedOut) return;
+
+        hitDirection.y = 0f;
+        launchDirection = hitDirection.sqrMagnitude > 0.001f ? hitDirection.normalized : -transform.forward;
+        wakeUpTime = NetworkTime.time + seconds;
+        isKnockedOut = true;
+    }
+
+    void Update()
+    {
+        if (isServer && isKnockedOut && NetworkTime.time >= wakeUpTime)
+            isKnockedOut = false;
+    }
+
+    void LateUpdate()
+    {
+        if (!isLocalPlayer || !isKnockedOut || !HasRagdoll) return;
+
+        Vector3 cameraFrom = playerCamera != null ? playerCamera.position : Vector3.zero;
+        FollowBody();
+        UpdateKnockoutCamera(cameraFrom);
+    }
+
+    void FollowBody()
+    {
+        Vector3 hips = Hips.position;
+        if (CastIgnoringSelf(hips + Vector3.up * 0.5f, Vector3.down, 20f, out RaycastHit ground))
+            transform.position = ground.point;
+        else
+            transform.position = hips;
+    }
+
+    void UpdateKnockoutCamera(Vector3 from)
+    {
+        if (playerCamera == null) return;
+
+        Vector3 focus = Hips.position;
+        Vector3 wanted = focus - launchDirection * cameraDistance + Vector3.up * cameraHeight;
+
+        Vector3 toWanted = wanted - focus;
+        if (CastIgnoringSelf(focus, toWanted.normalized, toWanted.magnitude, out RaycastHit wall))
+            wanted = wall.point + wall.normal * 0.2f;
+
+        playerCamera.position = Vector3.Lerp(from, wanted, cameraSmoothing * Time.deltaTime);
+
+        Vector3 look = focus - playerCamera.position;
+        if (look.sqrMagnitude > 0.01f) playerCamera.rotation = Quaternion.LookRotation(look);
+    }
+
+    bool CastIgnoringSelf(Vector3 from, Vector3 direction, float distance, out RaycastHit closest)
+    {
+        closest = default;
+        bool found = false;
+        foreach (RaycastHit hit in Physics.RaycastAll(from, direction, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.transform.IsChildOf(model) || hit.transform.IsChildOf(transform)) continue;
+            if (!found || hit.distance < closest.distance)
+            {
+                closest = hit;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+
+    void OnKnockedOutChanged(bool wasKnockedOut, bool nowKnockedOut)
+    {
+        if (nowKnockedOut) GoLimp();
+        else GetUp();
+    }
+
+    void GoLimp()
+    {
+        wasEnabled = new bool[disableWhileKnockedOut.Length];
+        for (int i = 0; i < disableWhileKnockedOut.Length; i++)
+        {
+            Behaviour script = disableWhileKnockedOut[i];
+            if (script == null) continue;
+            wasEnabled[i] = script.enabled;
+            script.enabled = false;
+        }
+
+        if (controller != null) controller.enabled = false;
+        if (animator != null) animator.enabled = false;
+
+        // if ragdoll available, ragdoll and FLY
+        if (HasRagdoll)
+        {
+            modelWasActive = model.gameObject.activeSelf;
+            if (isLocalPlayer) model.gameObject.SetActive(true);
+
+            model.SetParent(null, true);
+
+            SetRagdoll(true);
+
+            Vector3 boooooyahhhh = launchDirection * launchForce + Vector3.up * launchUpForce;
+            Hips.AddForce(boooooyahhhh, ForceMode.Impulse);
+        }
+        // no ragdoll? rotate.... (lame)
+        else if (model != null) model.RotateAround(transform.position, transform.right, -90f);
+
+        if (isLocalPlayer) Debug.Log("you got knocked out mf");
+    }
+
+    void GetUp()
+    {
+        if (HasRagdoll)
+        {
+            if (isLocalPlayer) FollowBody();
+
+            SetRagdoll(false);
+
+
+            model.SetParent(modelParent, false);
+            model.SetSiblingIndex(modelSiblingIndex);
+            model.localScale = modelScale;
+            model.gameObject.SetActive(modelWasActive);
+
+            for (int i = 0; i < bones.Length; i++)
+            {
+                bones[i].transform.localPosition = bonePositions[i];
+                bones[i].transform.localRotation = boneRotations[i];
+            }
+        }
+
+        if (model != null)
+        {
+            model.localPosition = modelPosition;
+            model.localRotation = modelRotation;
+        }
+
+        if (isLocalPlayer && playerCamera != null)
+        {
+            playerCamera.localPosition = cameraPosition;
+            playerCamera.localRotation = cameraRotation;
+        }
+
+        if (animator != null) animator.enabled = true;
+        if (controller != null) controller.enabled = true;
+
+        if (wasEnabled != null)
+            for (int i = 0; i < disableWhileKnockedOut.Length; i++)
+                if (disableWhileKnockedOut[i] != null) disableWhileKnockedOut[i].enabled = wasEnabled[i];
+
+        if (isLocalPlayer) Debug.Log("get up mf");
+    }
+
+    void SetRagdoll(bool limp)
+    {
+        foreach (Rigidbody bone in bones) bone.isKinematic = !limp;
+        foreach (Collider col in boneColliders) col.enabled = limp;
+    }
+}
