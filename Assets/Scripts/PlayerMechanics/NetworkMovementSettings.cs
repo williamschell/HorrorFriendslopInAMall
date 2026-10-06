@@ -45,7 +45,7 @@ public class NetworkMovementSettings : NetworkBehaviour
     [Header("Crouch")]
     public float crouchSpeed = 2.5f;
     public float crouchSpeedMultiplier = 0.5f;
-    [Range(0.1f, 0.9f)] public float crouchHeightPercentage = 0.05f;
+    [Range(0.1f, 0.9f)] public float crouchHeightPercentage = 0.5f;
     public float crouchTransitionSpeed = 10f;
     public Transform crouchView;
 
