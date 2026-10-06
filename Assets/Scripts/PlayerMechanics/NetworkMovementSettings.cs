@@ -237,7 +237,7 @@ private void Move()
         else if (_input.sprint && _input.move != Vector2.zero)
         {
             // Read the local client copy of the SyncVar property
-            if (staminaBar.CurrentStamina > 0.05f) 
+            if (staminaBar.CurrentStamina > 0.0f) 
             {
                 targetSpeed = SprintSpeed;
                 staminaBar.CmdSetSprintingState(true); // Alert the server we are running
@@ -245,7 +245,7 @@ private void Move()
             }
             else
             {
-                targetSpeed = MoveSpeed;
+                // targetSpeed = MoveSpeed;
                 staminaBar.CmdSetSprintingState(false); // Stop running out of stamina
                 Debug.Log("Sprint failed: Not enough stamina.");
             }
@@ -262,7 +262,6 @@ private void Move()
             staminaBar.CmdSetSprintingState(false); // Can't sprint if stationary
         }
 
-        // --- Your Existing Movement Physics Continues Below ---
         float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
         float speedOffset = 0.1f;
         float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
