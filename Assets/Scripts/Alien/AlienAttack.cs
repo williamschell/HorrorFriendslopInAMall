@@ -41,7 +41,7 @@ public class AlienAttack : NetworkBehaviour
         {
             TargetAttackResult("missed.... u suck");
             return;
-        }
+        }   
 
         target.KnockOut(knockoutSeconds, target.transform.position - transform.position);
 
