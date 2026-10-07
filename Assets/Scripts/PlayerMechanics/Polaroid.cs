@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Mirror;
 
@@ -27,11 +28,23 @@ public class Polaroid : NetworkRecordingDevice
     {
         if (phase == DeviceInputPhase.Started || phase == DeviceInputPhase.Performed)
         {
-            if (viewfinderOverlay != null) viewfinderOverlay.SetActive(true);
+            // show viewfinder UI overlay
+            if (viewfinderOverlay != null)
+                viewfinderOverlay.SetActive(true);
+
+            // zoom in main player camere
+            if (PlayerCamera != null)
+                PlayerCamera.fieldOfView = zoomedFOV;
         }
-    else if (phase == DeviceInputPhase.Canceled)
+        else if (phase == DeviceInputPhase.Canceled)
         {
-            if (viewfinderOverlay != null) viewfinderOverlay.SetActive(false);
+            // hide viewfinder UI overlay
+            if (viewfinderOverlay != null)
+                viewfinderOverlay.SetActive(false);
+            
+            // reset main player camera FOV to default
+            if (PlayerCamera != null)
+                PlayerCamera.fieldOfView = defaultFOV;
         }
     }
 
