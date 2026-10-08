@@ -28,7 +28,7 @@ Transform:
   m_GameObject: {fileID: 1748245752652160177}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.418, y: 1.785, z: 0.624}
+  m_LocalPosition: {x: 0.41799998, y: 1.7849991, z: 0.62399995}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -154,6 +154,7 @@ GameObject:
   - component: {fileID: 2433618533169233678}
   - component: {fileID: 1606675324874899033}
   - component: {fileID: 3719788103040918374}
+  - component: {fileID: 2526831847530616915}
   m_Layer: 0
   m_Name: Investigator
   m_TagString: Untagged
@@ -303,9 +304,9 @@ MonoBehaviour:
   syncInterval: 0
   move: {x: 0, y: 0}
   look: {x: 0, y: 0}
-  jump: 0
-  sprint: 0
-  crouch: 0
+  jump: 1
+  sprint: 1
+  crouch: 1
   cursorLocked: 1
   cursorLook: 1
   analogMovement: 0
@@ -328,7 +329,7 @@ MonoBehaviour:
   SprintSpeed: 10
   RotationSpeed: 1
   SpeedChangeRate: 10
-  staminaBar: {fileID: 0}
+  staminaBar: {fileID: 1606675324874899033}
   runStaminaDrain: 1
   JumpHeight: 1.2
   Gravity: -15
@@ -342,9 +343,9 @@ MonoBehaviour:
     m_Bits: 4294967295
   crouchSpeed: 2.5
   crouchSpeedMultiplier: 0.5
-  crouchHeightPercentage: 0.05
+  crouchHeightPercentage: 0.5
   crouchTransitionSpeed: 10
-  crouchView: {fileID: 3579159061308610081}
+  crouchView: {fileID: 4130625799993816439}
   CinemachineCameraTarget: {fileID: 1748245752652160177}
   TopClamp: 90
   BottomClamp: -90
@@ -366,7 +367,8 @@ MonoBehaviour:
   staminaSlider: {fileID: 0}
   maxStamina: 100
   minStamina: 0
-  recharge: 15
+  runStaminaDrain: 20
+  rechargeRate: 15
 --- !u!114 &3719788103040918374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -392,6 +394,35 @@ MonoBehaviour:
   MaxRange: 30
   cameraFOV: 45
   viewfinderOverlay: {fileID: 0}
+--- !u!114 &2526831847530616915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2aabf4caca2e2c4db49bc31db1591bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HumanKnockout
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  isKnockedOut: 0
+  disableWhileKnockedOut:
+  - {fileID: 3719788103040918374}
+  - {fileID: 1606675324874899033}
+  - {fileID: 2433618533169233678}
+  - {fileID: 7216755421863931580}
+  model: {fileID: 2180513231034814659}
+  animator: {fileID: 0}
+  launchForce: 300
+  launchUpForce: 80
+  playerCamera: {fileID: 4130625799993816439}
+  cameraDistance: 3
+  cameraHeight: 2
+  cameraSmoothing: 5
 --- !u!1 &7172618554944175606
 GameObject:
   m_ObjectHideFlags: 0
