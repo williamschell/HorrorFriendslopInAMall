@@ -157,11 +157,15 @@ public class PhoneRecording : NetworkRecordingDevice
     }
 
     // server processing hook
-    protected override void OnServerValidatedCapture(NetworkIdentity target, string actionType, string limbName)
+    protected override void OnServerValidatedCapture(NetworkIdentity targetIdentity, string actionType, string limbName, string soundName, float proximityFactor, bool isTarget)
     {
+        base.OnServerValidatedCapture(targetIdentity, actionType, limbName, soundName, proximityFactor, isTarget);
+        
+        if (targetIdentity == null) return;
+        
         int basePointValue = 0;
 
-        TargetLimb[] limbs = target.GetComponentsInChildren<TargetLimb>();
+        TargetLimb[] limbs = targetIdentity.GetComponentsInChildren<TargetLimb>();
         foreach (var limb in limbs)
         {
             if (limb.LimbName == limbName)
@@ -172,7 +176,7 @@ public class PhoneRecording : NetworkRecordingDevice
         }
 
         float earnedScore = basePointValue * sendTickInterval;
-        Debug.Log($"[EVIDENCE RECORDED] +{earnedScore} pts from {target.name}'s {limbName} over {sendTickInterval}s");
+        Debug.Log($"[EVIDENCE RECORDED] +{earnedScore} pts from {targetIdentity.name}'s {limbName} over {sendTickInterval}s");
     }
 }
 

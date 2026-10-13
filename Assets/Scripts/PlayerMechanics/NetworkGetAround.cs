@@ -16,6 +16,9 @@ public class NetworkGetAround: NetworkBehaviour
     public bool cursorLocked = true;
     public bool cursorLook = true;
 
+    [Header("Recording Equipment")]
+    [SerializeField] private NetworkRecordingDevice activeDevice;
+
     public bool analogMovement;
 
     #region Mirror Network Callbacks
@@ -109,7 +112,54 @@ public class NetworkGetAround: NetworkBehaviour
             // Convert it to a clean boolean state
             crouch = rawValue > 0.5f;
 
-            Debug.Log("crouch callback: " + crouch);        }
+            Debug.Log("crouch callback: " + crouch);
+        }
+
+public void OnAim(InputValue value)
+{
+    if (!isLocalPlayer) return;
+
+    DeviceInputPhase phase = value.isPressed 
+        ? DeviceInputPhase.Started 
+        : DeviceInputPhase.Canceled;
+    
+    if (activeDevice != null)
+    {
+        activeDevice.ReceiveAimInput(phase);
+    }
+}
+
+        public void OnUse(InputValue value)
+        {
+            if (!isLocalPlayer) return;
+
+            // For taking a photo or firing the use action, Performed or Started works well
+            if (value.isPressed && activeDevice != null)
+            {
+                activeDevice.ReceiveUseInput(DeviceInputPhase.Performed);
+            }
+        }
+
+        public void OnEquip(InputValue value)
+        {
+            if (!isLocalPlayer) return;
+
+            if (value.isPressed)
+            {
+                ToggleActiveDevice();
+            }
+        }
+
+        private void ToggleActiveDevice()
+    {
+        if (activeDevice == null) return;
+
+        // Toggle the gameobject active state or handle inventory equipment state
+        bool isCurrentlyActive = activeDevice.gameObject.activeSelf;
+        activeDevice.gameObject.SetActive(!isCurrentlyActive);
+        
+        Debug.Log("[Equipment] Polaroid active state: " + !isCurrentlyActive);
+    }
 
     #endif
 

@@ -341,7 +341,7 @@
                     "name": "Submit",
                     "type": "Button",
                     "id": "58e28d3c-1f83-494d-8cce-0a6a6f48a018",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false,

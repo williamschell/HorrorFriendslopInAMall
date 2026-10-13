@@ -14,17 +14,21 @@ public abstract class NetworkRecordingDevice : NetworkBehaviour
    [SerializeField] protected LayerMask ObstacleLayer;
     //    Max range device can scan (meters)
    [SerializeField] protected float MaxRange = 30f;
-   
-   // Custom enum to simplify Unity's InputSystem trigger phases for derived classes.
-   public enum DeviceInputPhase
-    {
-        Started,
-        Performed,
-        Canceled
-    }
+   [SerializeField] protected Camera PlayerCamera;
 
     // Input System Callback for the primary "Use" action (e.g., Left Click / Primary Trigger).
     // Bound directly to Unity's Player Input component.
+    
+    public void ReceiveAimInput(DeviceInputPhase phase)
+    {
+        HandleDeviceAimInput(phase);
+    }
+
+    public void ReceiveUseInput(DeviceInputPhase phase)
+    {
+        HandleDeviceUseInput(phase);
+    }
+    
     public void OnUseAction(InputAction.CallbackContext context)
     {
         if(!isLocalPlayer) return;
@@ -52,63 +56,87 @@ public abstract class NetworkRecordingDevice : NetworkBehaviour
     // Helper method for child classes to trigger the network command when a target is detected.
     // <param name="targetIdentity">The NetworkIdentity of the captured target object.</param>
     // <param name="actionType">Descriptor string (e.g., "Photo", "AudioScan", "ThermalScan").</param>
-    protected void SendCaptureToServer(NetworkIdentity targetIdentity, string actionType, string limbname)
-    {
-        CmdReportCapture(targetIdentity, actionType, limbname);
-    }
+    protected void SendCaptureToServer(NetworkIdentity targetIdentity, string actionType, string limbName)
+{
+    CmdReportCapture(targetIdentity, actionType, limbName, "Visual Capture", 1.0f, true);
+}
 
     protected Vector3 GetOriginPosition()
     {
         return InteractionPoint != null ? InteractionPoint.position : transform.position;
     }
 
+    // Client -> server call with prox and target classification payload
+    protected void SendCaptureToServer(NetworkIdentity targetIdentity, string actionType, string limbName, string soundName, float proximityFactor, bool isTarget)
+{
+    CmdReportCapture(targetIdentity, actionType, limbName, soundName, proximityFactor, isTarget);
+}
+
     // Mirror Command excutes on server when called by player
     // Sends client-captured data to the host for authoritative validation.
     [Command]
-    private void CmdReportCapture(NetworkIdentity targetIdentity, string actionType, string limbName)
+    private void CmdReportCapture(NetworkIdentity targetIdentity, string actionType, string limbName, string soundName, float proximityFactor, bool isTarget)
     {
-        if (targetIdentity == null) return;
+    Vector3 origin = GetOriginPosition();
+    Vector3 targetPoint = origin;
 
-        Vector3 origin = GetOriginPosition();
-
-        // find spec limb collider
+    // 1. Resolve Target Point (Works for Networked Entities & Static Environment Emitters)
+    if (targetIdentity != null)
+    {
         Transform limbTransform = FindLimbTransform(targetIdentity, limbName);
-        
-        // use limb collider bounds center, otherwise use transform position
-        Vector3 targetPoint = targetIdentity.transform.position;
         if (limbTransform != null)
         {
-            if (limbTransform.TryGetComponent<Collider>(out var limbCol))
-            {
-                targetPoint = limbCol.bounds.center;
-            }
-            else
-            targetPoint = limbTransform.position;
+            targetPoint = limbTransform.TryGetComponent<Collider>(out var limbCol) 
+                ? limbCol.bounds.center 
+                : limbTransform.position;
         }
         else if (targetIdentity.TryGetComponent<Collider>(out var rootCol))
         {
             targetPoint = rootCol.bounds.center;
         }
+        else
+        {
+            targetPoint = targetIdentity.transform.position;
+        }
+    }
 
-        // distance check
-        float distance = Vector3.Distance(origin, targetPoint);
-        if (distance > MaxRange) return;
+    // 2. Server Distance Verification
+    float distance = Vector3.Distance(origin, targetPoint);
+    if (distance > MaxRange + 1.0f) // 1m buffer for network latency/interpolation
+    {
+        Debug.LogWarning($"[SERVER] Capture rejected: Target out of range ({distance:F1}m > {MaxRange}m).");
+        return;
+    }
 
-        // line of sight check
+    // 3. Server Line-of-Sight Occlusion Check
+    if (distance > 0.2f)
+    {
         Vector3 dirToTarget = (targetPoint - origin).normalized;
-        float rayDistance = Mathf.Max(0f, distance - 0.2f); // small buffer to avoid self-collision
+        float rayDistance = distance - 0.2f;
 
         if (Physics.Raycast(origin, dirToTarget, rayDistance, ObstacleLayer))
         {
-            return; // obstacle block view
+            Debug.LogWarning($"[SERVER] Capture rejected: Line of sight blocked by obstacle layer.");
+            return; // Wall/Door occlusion
         }
-
-        int photographerConnectionID = connectionToClient.connectionId;
-        Debug.Log($"[SERVER] Player {photographerConnectionID} captured {targetIdentity.name}'s {limbName} via {actionType}.");
-
-        // Trigger server hook with limb info
-        OnServerValidatedCapture(targetIdentity, actionType, limbName);
     }
+
+    // 4. Server-Side Authority Verification (Prevent Client Cheat Injection)
+    bool serverVerifiedIsTarget = isTarget;
+    if (targetIdentity != null && targetIdentity.TryGetComponent<AudioEvidenceSource>(out var serverSource))
+    {
+        serverVerifiedIsTarget = serverSource.IsTarget;
+    }
+
+    // Re-calculate proximity factor on server to guarantee physics authority
+    float serverCalculatedProximity = 1f - Mathf.Clamp01(distance / MaxRange);
+
+    int photographerID = connectionToClient != null ? connectionToClient.connectionId : -1;
+    Debug.Log($"[SERVER] Player {photographerID} captured '{soundName}' via {actionType} (IsTarget: {serverVerifiedIsTarget}, Proximity: {serverCalculatedProximity:F2})");
+
+    // 5. Trigger Complete Server Hook
+    OnServerValidatedCapture(targetIdentity, actionType, limbName, soundName, serverCalculatedProximity, serverVerifiedIsTarget);
+}
 
     private Transform FindLimbTransform(NetworkIdentity targetIdentity, string limbName)
     {
@@ -123,7 +151,7 @@ public abstract class NetworkRecordingDevice : NetworkBehaviour
         return null;
     }
 
-    protected virtual void OnServerValidatedCapture(NetworkIdentity target, string actionType, string limbName)
+    protected virtual void OnServerValidatedCapture(NetworkIdentity target, string actionType, string limbName, string soundName, float proximityFactor, bool isTarget)
     {
         // Subclasses can override this to run individual server-side rewards or score rules
     }

@@ -205,7 +205,7 @@ public class NetworkMovementSettings : NetworkBehaviour
             // don't multi mouse input by Time.deltaTime
             float deltaTimeMuliplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
 
-            _cinemachineTargetPitch += _input.look.y * RotationSpeed * deltaTimeMuliplier;
+            _cinemachineTargetPitch += -1* _input.look.y * RotationSpeed * deltaTimeMuliplier;
             _rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMuliplier;
 
             // clamp pitch rotation
@@ -328,6 +328,7 @@ public class NetworkMovementSettings : NetworkBehaviour
             }
 
             // if not grounded don't jump
+            Debug.Log("Can't jump");
             _input.jump = false;
         }
 

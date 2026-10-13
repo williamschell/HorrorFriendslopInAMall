@@ -106,4 +106,12 @@ public class GameplayManager : NetworkBehaviour
         Debug.Log(humansWon ? "BOOOYAHHHH W HUMANS" : "W alien ig...");
         // TODO: show a win screen here, send everyone back to lobby
     }
+
+
+    [Server]
+    void AddScore(float score) {
+        proofMeter += score;
+    }
+
+    
 }
