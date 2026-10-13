@@ -25,6 +25,8 @@ public class LobbyUI : NetworkBehaviour
 
     void Start()
     {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         for (int i = 0; i < characterButtons.Length; i++)
         {
             int index = i;

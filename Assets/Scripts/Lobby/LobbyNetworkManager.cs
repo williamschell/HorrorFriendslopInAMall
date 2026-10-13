@@ -7,7 +7,8 @@ public class LobbyNetworkManager : NetworkManager
 {
     [Header("game scnee")]
     public string gameSceneName = "Game";
-
+    [Header("lobby scene")]
+    public string lobbySceneName = "Lobby";
     // dave, investigator, alien, influencer, security guard <- THIS ORDER, IMPORTANT!!!
     [Header("prefab for each character")]
     public GameObject[] characterPrefabs = new GameObject[5];
@@ -105,5 +106,17 @@ public class LobbyNetworkManager : NetworkManager
         spawnedConnections.Remove(conn.connectionId);
         base.OnServerDisconnect(conn);
         TryStartRound();
+    }
+
+
+    public void ReturnToLobby()
+    {
+        if (!NetworkServer.active || NetworkServer.isLoadingScene || !InGameScene) return;
+
+        chosenCharacters.Clear();
+        spawnedConnections.Clear();
+        roundStarted = false;
+
+        ServerChangeScene(lobbySceneName);
     }
 }

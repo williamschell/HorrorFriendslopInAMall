@@ -90,7 +90,7 @@ public class HumanKnockout : NetworkBehaviour
     public override void OnStartServer() { All.Add(this); }
     public override void OnStopServer() { All.Remove(this); }
 
-    [Server]
+     [Server]
     public void KnockOut(float seconds, Vector3 hitDirection)
     {
         if (isKnockedOut) return;
@@ -99,12 +99,21 @@ public class HumanKnockout : NetworkBehaviour
         launchDirection = hitDirection.sqrMagnitude > 0.001f ? hitDirection.normalized : -transform.forward;
         wakeUpTime = NetworkTime.time + seconds;
         isKnockedOut = true;
+
+        // are we done here or what am i right?
+        GameplayManager gm = GameplayManager.Instance;
+        if (gm != null) gm.RefreshStandingHumans();
     }
 
     void Update()
     {
         if (isServer && isKnockedOut && NetworkTime.time >= wakeUpTime)
+        {
             isKnockedOut = false;
+
+            GameplayManager gm = GameplayManager.Instance;
+            if (gm != null) gm.RefreshStandingHumans();
+        }
     }
 
     void LateUpdate()

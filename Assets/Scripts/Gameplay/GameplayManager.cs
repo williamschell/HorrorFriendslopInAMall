@@ -12,17 +12,24 @@ public class GameplayManager : NetworkBehaviour
 
     [Header("rules")]
     public float proofToWin = 25f;
+    [Tooltip("how long the win screen shows before everyone goes back to the lobby")]
+    public float secondsBeforeLobby = 6f;
 
     [Header("round state")]
     [SyncVar] public bool roundActive;
+    [SyncVar] public bool roundOver;
+    [SyncVar] public bool humansWon;
     [SyncVar] public int aliveHumans;
     [SyncVar] public float proofMeter;
     [SyncVar] double roundStartTime;
     [SyncVar] float finalRoundTime;
+    [SyncVar] double lobbyReturnTime;
 
     public float RoundTime => roundActive ? (float)(NetworkTime.time - roundStartTime) : finalRoundTime;
+    public float SecondsUntilLobby => roundOver ? Mathf.Max(0f, (float)(lobbyReturnTime - NetworkTime.time)) : 0f;
 
     readonly List<Transform> usedSpawnPoints = new List<Transform>();
+    bool returningToLobby;
 
     void Awake()
     {
@@ -66,6 +73,8 @@ public class GameplayManager : NetworkBehaviour
         aliveHumans = humanCount;
         proofMeter = 0f;
         finalRoundTime = 0f;
+        roundOver = false;
+        humansWon = false;
         roundStartTime = NetworkTime.time;
         roundActive = true;
         Debug.Log($"booyah. {humanCount} humans and 1 alien");
@@ -74,11 +83,24 @@ public class GameplayManager : NetworkBehaviour
     [Server]
     public void AddProof(float amount)
     {
-        // THIS IS THE NEW RECORDING SYSTEM I ADDED FROM THE ALIEN FILE, NOT SURE WHAT WE ARE DOING WITH IT BUT THIS IS TEMP SOLUTION
         if (!roundActive) return;
 
         proofMeter = Mathf.Min(proofMeter + amount, proofToWin);
         if (proofMeter >= proofToWin) EndRound(true);
+    }
+
+    // HumanKnockout calls this whenever someone goes down or gets back up
+    [Server]
+    public void RefreshStandingHumans()
+    {
+        int standing = 0;
+        foreach (HumanKnockout human in HumanKnockout.All)
+            if (human != null && !human.isKnockedOut) standing++;
+
+        aliveHumans = standing;
+
+        // everyone's on the floor at the same time = alien wins
+        if (roundActive && HumanKnockout.All.Count > 0 && standing == 0) EndRound(false);
     }
 
     [Server]
@@ -92,26 +114,27 @@ public class GameplayManager : NetworkBehaviour
     }
 
     [Server]
-    void EndRound(bool humansWon)
+    void EndRound(bool humansWin)
     {
-        // final time at the end recorded
+        if (roundOver) return;
+
         finalRoundTime = RoundTime;
         roundActive = false;
-        RpcRoundEnded(humansWon);
+        humansWon = humansWin;
+        lobbyReturnTime = NetworkTime.time + secondsBeforeLobby;
+        roundOver = true;
+
+        Debug.Log(humansWin ? "BOOOYAHHHH W HUMANS" : "W alien ig...");
     }
 
-    [ClientRpc]
-    void RpcRoundEnded(bool humansWon)
+    void Update()
     {
-        Debug.Log(humansWon ? "BOOOYAHHHH W HUMANS" : "W alien ig...");
-        // TODO: show a win screen here, send everyone back to lobby
+        // SEND EVERYONE BACK AFTER WIN SCREEN WOO!!!
+        if (!isServer || !roundOver || returningToLobby) return;
+        if (NetworkTime.time < lobbyReturnTime) return;
+
+        returningToLobby = true;
+        LobbyNetworkManager manager = NetworkManager.singleton as LobbyNetworkManager;
+        if (manager != null) manager.ReturnToLobby();
     }
-
-
-    [Server]
-    void AddScore(float score) {
-        proofMeter += score;
-    }
-
-    
 }
