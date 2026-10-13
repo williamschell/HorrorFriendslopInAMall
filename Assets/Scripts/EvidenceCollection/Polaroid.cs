@@ -8,11 +8,11 @@ using Mirror;
 public class Polaroid : NetworkRecordingDevice
 {
     [Header("Camera Settings")]
+    [SerializeField] private Camera lensRenderCamera;
     [SerializeField] private float cameraFOV = 45f;
     [SerializeField] private GameObject viewfinderOverlay;
 
     [Header("camera zoom settings")]
-    [SerializeField] private Camera PlayerCamera;
     [SerializeField] private float defaultFOV = 60f;
     [SerializeField] private float zoomedFOV = 30f;
 
@@ -33,8 +33,8 @@ public class Polaroid : NetworkRecordingDevice
                 viewfinderOverlay.SetActive(true);
 
             // zoom in main player camere
-            if (PlayerCamera != null)
-                PlayerCamera.fieldOfView = zoomedFOV;
+            if (lensRenderCamera != null)
+                lensRenderCamera.fieldOfView = zoomedFOV;
         }
         else if (phase == DeviceInputPhase.Canceled)
         {
@@ -43,8 +43,8 @@ public class Polaroid : NetworkRecordingDevice
                 viewfinderOverlay.SetActive(false);
             
             // reset main player camera FOV to default
-            if (PlayerCamera != null)
-                PlayerCamera.fieldOfView = defaultFOV;
+            if (lensRenderCamera != null)
+                lensRenderCamera.fieldOfView = defaultFOV;
         }
     }
 
@@ -183,11 +183,15 @@ public class Polaroid : NetworkRecordingDevice
     }
 
     // Server-side hook processing captured limb
-    protected override void OnServerValidatedCapture(NetworkIdentity target, string actionType, string limbName)
+    protected override void OnServerValidatedCapture(NetworkIdentity targetIdentity, string actionType, string limbName, string soundName, float proximityFactor, bool isTarget)
     {
+        base.OnServerValidatedCapture(targetIdentity, actionType, limbName, soundName, proximityFactor, isTarget);
+        
+        if (targetIdentity == null) return;
+       
         int points = 0;
 
-        TargetLimb[] limbs = target.GetComponentsInChildren<TargetLimb>();
+        TargetLimb[] limbs = targetIdentity.GetComponentsInChildren<TargetLimb>();
         foreach (var limb in limbs)
         {
             if (limb.LimbName == limbName)
@@ -196,6 +200,6 @@ public class Polaroid : NetworkRecordingDevice
                 break;
             }
         }
-        Debug.Log($"[SERVER REWARD] Awarded {points} points for capturing {target.name}'s {limbName}!");
+        Debug.Log($"[SERVER REWARD] Awarded {points} points for capturing {targetIdentity.name}'s {limbName}!");
     }
 }
