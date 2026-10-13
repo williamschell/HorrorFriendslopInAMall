@@ -15,17 +15,20 @@ public abstract class NetworkRecordingDevice : NetworkBehaviour
     //    Max range device can scan (meters)
    [SerializeField] protected float MaxRange = 30f;
    [SerializeField] protected Camera PlayerCamera;
-   
-   // Custom enum to simplify Unity's InputSystem trigger phases for derived classes.
-   public enum DeviceInputPhase
-    {
-        Started,
-        Performed,
-        Canceled
-    }
 
     // Input System Callback for the primary "Use" action (e.g., Left Click / Primary Trigger).
     // Bound directly to Unity's Player Input component.
+    
+    public void ReceiveAimInput(DeviceInputPhase phase)
+    {
+        HandleDeviceAimInput(phase);
+    }
+
+    public void ReceiveUseInput(DeviceInputPhase phase)
+    {
+        HandleDeviceUseInput(phase);
+    }
+    
     public void OnUseAction(InputAction.CallbackContext context)
     {
         if(!isLocalPlayer) return;

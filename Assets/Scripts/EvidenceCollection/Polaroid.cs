@@ -21,8 +21,24 @@ public class Polaroid : NetworkRecordingDevice
     [SerializeField] private CanvasGroup flashOverlayCanvasGroup;
     [SerializeField] private GameObject worldFlashLight;
 
+    private Coroutine activeFlashRoutine;
     private bool isDeveloping = false; // Flag to prevent multiple captures during cooldown
 
+    public override void OnStartClient()
+    {
+        base.OnStartClient();
+
+        // If this player belongs to someone else, turn off local-only UI elements
+        if (!isLocalPlayer)
+        {
+            if (viewfinderOverlay != null)
+                viewfinderOverlay.SetActive(false);
+
+            if (flashOverlayCanvasGroup != null)
+                flashOverlayCanvasGroup.gameObject.SetActive(false);
+        }
+    }
+    
     // Aim input phases (Started, Performed, Canceled) to toggle the viewfinder UI
     protected override void HandleDeviceAimInput(DeviceInputPhase phase)
     {
@@ -57,10 +73,18 @@ public class Polaroid : NetworkRecordingDevice
             // Block photo capture if currently developing
             if (isDeveloping)
             {
-                Debug.Log("[Polaroid] Photot is developing! Please wait");
+                Debug.Log("[Polaroid] Photo is developing! Please wait");
                 return;
             }
 
+            // trigger local blinding and short local flash
+            if (activeFlashRoutine != null) StopCoroutine(activeFlashRoutine);
+            activeFlashRoutine = StartCoroutine(TriggerLocalFlashEffect());
+
+            // broadcast network flash to other players via mirror
+            CmdTriggerNetworkFlash();
+
+            // Excute raycast capture & server reporting
             ExecutePhotoSnap();
         }
     }
@@ -114,6 +138,9 @@ public class Polaroid : NetworkRecordingDevice
                     // Repory capture to server
                     SendCaptureToServer(playerIdentity, "Photo", limb.LimbName);
                 }
+
+                // start self-healing development countdown routine
+                StartCoroutine(RunDevelopingCooldown());
             }
         }
     }
@@ -122,7 +149,14 @@ public class Polaroid : NetworkRecordingDevice
     private IEnumerator RunDevelopingCooldown()
     {
         isDeveloping = true;
-        yield return new WaitForSeconds(developCooldown);
+        float elapsed = 0f;
+
+        while (elapsed < developCooldown)
+        {
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        
         isDeveloping = false;
         Debug.Log("[Polaroid] Photo developed. ready for hunting");
     }
@@ -138,19 +172,24 @@ public class Polaroid : NetworkRecordingDevice
         // Turn on world flash for local player if assigned
         if (worldFlashLight != null) worldFlashLight.SetActive(true);
 
-        float duration = 1.5f; // fade duration
+        // keep physical world flash
+        float flashBulDuration = 0.15f;
+        yield return new WaitForSeconds(flashBulDuration);
+
+        // Fade out blinding screen over remaining time
+        float fadeDuration = 1.5f; // fade duration
         float elapsed = 0f;
 
-        while (elapsed < duration)
+        while (elapsed < fadeDuration)
         {
             elapsed += Time.deltaTime;
             // Gradually fade alpha back to 0
-            flashOverlayCanvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / duration);
+            flashOverlayCanvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / fadeDuration);
             yield return null;
         }
 
         flashOverlayCanvasGroup.alpha = 0f;
-        if (worldFlashLight != null) worldFlashLight.SetActive(false);
+        activeFlashRoutine = null; // reset refrence when done
     }
 
     // Networked flash for other players
