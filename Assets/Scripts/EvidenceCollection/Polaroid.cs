@@ -45,22 +45,20 @@ public class Polaroid : NetworkRecordingDevice
         if (phase == DeviceInputPhase.Started || phase == DeviceInputPhase.Performed)
         {
             // show viewfinder UI overlay
-            if (viewfinderOverlay != null)
-                viewfinderOverlay.SetActive(true);
+            if (viewfinderOverlay != null) viewfinderOverlay.SetActive(true);
+                Debug.Log("[Polaroid] Aim started: Viewfinder ON");
 
             // zoom in main player camere
-            if (lensRenderCamera != null)
-                lensRenderCamera.fieldOfView = zoomedFOV;
+            if (lensRenderCamera != null) lensRenderCamera.fieldOfView = zoomedFOV;
+            Debug.Log("[Polaroid] Aim canceled: Viewfinder OFF");
         }
         else if (phase == DeviceInputPhase.Canceled)
         {
             // hide viewfinder UI overlay
-            if (viewfinderOverlay != null)
-                viewfinderOverlay.SetActive(false);
+            if (viewfinderOverlay != null) viewfinderOverlay.SetActive(false);
             
             // reset main player camera FOV to default
-            if (lensRenderCamera != null)
-                lensRenderCamera.fieldOfView = defaultFOV;
+            if (lensRenderCamera != null) lensRenderCamera.fieldOfView = defaultFOV;
         }
     }
 
@@ -68,7 +66,7 @@ public class Polaroid : NetworkRecordingDevice
     protected override void HandleDeviceUseInput(DeviceInputPhase phase)
     {
         // instant camera fire
-        if (phase == DeviceInputPhase.Started)
+        if (phase == DeviceInputPhase.Performed || phase == DeviceInputPhase.Started)
         {
             // Block photo capture if currently developing
             if (isDeveloping)

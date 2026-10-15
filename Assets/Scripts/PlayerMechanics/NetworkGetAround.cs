@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Mirror;
+using NUnit.Framework.Constraints;
 
 public class NetworkGetAround: NetworkBehaviour
 {
@@ -11,6 +12,7 @@ public class NetworkGetAround: NetworkBehaviour
     public bool jump;
     public bool sprint;
     public bool crouch;
+    public bool EquipDevice;
 
     [Header("cursor settings")]
     public bool cursorLocked = true;
@@ -18,6 +20,8 @@ public class NetworkGetAround: NetworkBehaviour
 
     [Header("Recording Equipment")]
     [SerializeField] private NetworkRecordingDevice activeDevice;
+    [SerializeField] private GameObject polaroidGameObject; //polaroid child
+    [SerializeField] private NetworkRecordingDevice polaroidDevice; //polaroid component
 
     public bool analogMovement;
 
@@ -97,12 +101,12 @@ public class NetworkGetAround: NetworkBehaviour
             }
 
         public void OnSprint(InputValue value)
-            {
-                // if(!isLocalPlayer) return;
+        {
+            // if(!isLocalPlayer) return;
 
-                sprint = value.isPressed;
-                Debug.Log("sprint callback: " + sprint);
-            }
+            sprint = value.isPressed;
+            Debug.Log("sprint callback: " + sprint);
+        }
 
         public void OnCrouch(InputValue value)
         {
@@ -115,51 +119,71 @@ public class NetworkGetAround: NetworkBehaviour
             Debug.Log("crouch callback: " + crouch);
         }
 
-public void OnAim(InputValue value)
-{
-    if (!isLocalPlayer) return;
+        public void OnAim(InputValue value)
+        {
+            if (!isLocalPlayer) return;
 
-    DeviceInputPhase phase = value.isPressed 
-        ? DeviceInputPhase.Started 
-        : DeviceInputPhase.Canceled;
-    
-    if (activeDevice != null)
-    {
-        activeDevice.ReceiveAimInput(phase);
-    }
-}
+            DeviceInputPhase phase = value.isPressed 
+                ? DeviceInputPhase.Started 
+                : DeviceInputPhase.Canceled;
+            
+            if (activeDevice != null)
+            {
+                activeDevice.ReceiveAimInput(phase);
+            }
+        }
 
         public void OnUse(InputValue value)
         {
-            if (!isLocalPlayer) return;
+            // if (!isLocalPlayer) return;
 
             // For taking a photo or firing the use action, Performed or Started works well
             if (value.isPressed && activeDevice != null)
             {
-                activeDevice.ReceiveUseInput(DeviceInputPhase.Performed);
+                activeDevice.ReceiveAimInput(DeviceInputPhase.Performed);
+
+                
             }
         }
 
-        public void OnEquip(InputValue value)
+        public void OnEquipDevice(InputValue value)
         {
-            if (!isLocalPlayer) return;
+            // if (!isLocalPlayer) return;
 
-            if (value.isPressed)
+            EquipDevice = value.isPressed;
             {
                 ToggleActiveDevice();
             }
         }
 
         private void ToggleActiveDevice()
-    {
-        if (activeDevice == null) return;
+        {
+            if (polaroidGameObject == null || polaroidDevice ==null)
+            {
+                Debug.LogWarning("[Equipment] Polaroid references are not assigned in NetworkGetAround!");
+                return;
+            }
 
-        // Toggle the gameobject active state or handle inventory equipment state
-        bool isCurrentlyActive = activeDevice.gameObject.activeSelf;
-        activeDevice.gameObject.SetActive(!isCurrentlyActive);
-        
-        Debug.Log("[Equipment] Polaroid active state: " + !isCurrentlyActive);
-    }
+            // check if currently active in hands
+            bool isEquiped = polaroidGameObject.activeSelf;
+
+            if (isEquiped)
+            {
+                // put away
+                polaroidGameObject.SetActive(false);
+                activeDevice = null; //clear device so clicking/aiming does nothing while away
+                Debug.Log("[Equipment] Polaroid put away.");
+            }
+            else
+            {
+                // take out
+                polaroidGameObject.SetActive(true);
+                activeDevice = polaroidDevice; //assign active device 
+                Debug.Log("[Equipment] Polaroid equipped!");
+            }
+
+            
+        }
 
     #endif
 
