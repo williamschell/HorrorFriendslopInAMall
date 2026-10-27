@@ -5,12 +5,18 @@ public class SteamBootstrap : MonoBehaviour
 {
     public static bool Ready { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        Ready = false;
+    }
+
     void Awake()
     {
         if (Ready) return;
 
         Ready = SteamAPI.Init();
-        if (!Ready) Debug.LogError("steam didnt start..... did you open it first.....");
+        if (!Ready) Debug.LogError("steam didnt start. is steam open and logged in?");
     }
 
     void Update()
@@ -20,6 +26,8 @@ public class SteamBootstrap : MonoBehaviour
 
     void OnApplicationQuit()
     {
-        if (Ready) SteamAPI.Shutdown();
+        if (!Ready) return;
+        SteamAPI.Shutdown();
+        Ready = false;
     }
 }
