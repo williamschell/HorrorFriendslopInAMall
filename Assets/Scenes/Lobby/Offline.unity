@@ -129,8 +129,9 @@ GameObject:
   m_Component:
   - component: {fileID: 52903673}
   - component: {fileID: 52903674}
-  - component: {fileID: 52903675}
   - component: {fileID: 52903676}
+  - component: {fileID: 52903677}
+  - component: {fileID: 52903678}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -173,7 +174,7 @@ MonoBehaviour:
   offlineScene: Assets/Scenes/Lobby/Offline.unity
   onlineScene: Assets/Scenes/Lobby/Lobby Screen.unity
   offlineSceneLoadDelay: 0
-  transport: {fileID: 52903675}
+  transport: {fileID: 52903677}
   networkAddress: localhost
   maxConnections: 5
   disconnectInactiveConnections: 0
@@ -211,35 +212,6 @@ MonoBehaviour:
   - {fileID: 5353906685972267264, guid: 8c99b0bf9d7f48b45ab2f335a0475533, type: 3}
   - {fileID: 5895953543928037704, guid: 9839cdbe613d3f546a270c442be8149e, type: 3}
   - {fileID: 0}
---- !u!114 &52903675
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 52903672}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b0fecffa3f624585964b0d0eb21b18e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Mirror.Transports::kcp2k.KcpTransport
-  port: 7777
-  DualMode: 1
-  NoDelay: 1
-  Interval: 10
-  Timeout: 10000
-  RecvBufferSize: 7361536
-  SendBufferSize: 7361536
-  FastResend: 2
-  ReceiveWindowSize: 4096
-  SendWindowSize: 4096
-  MaxRetransmit: 40
-  MaximizeSocketBuffers: 1
-  ReliableMaxMessageSize: 297433
-  UnreliableMaxMessageSize: 1194
-  debugLog: 0
-  statisticsGUI: 0
-  statisticsLog: 0
 --- !u!114 &52903676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -256,11 +228,39 @@ MonoBehaviour:
   BroadcastAddress: 
   serverBroadcastListenPort: 47777
   ActiveDiscoveryInterval: 3
-  transport: {fileID: 52903675}
+  transport: {fileID: 52903677}
   OnServerFound:
     m_PersistentCalls:
       m_Calls: []
   secretHandshake: -4344776991552312313
+--- !u!114 &52903677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52903672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6e55fca1f4e4844593a3dd65a3ecb39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FizzySteamworks::Mirror.FizzySteam.FizzySteamworks
+  Channels: 0200000001000000i
+  Timeout: 25
+  AllowSteamRelay: 1
+  UseNextGenSteamNetworking: 1
+--- !u!114 &52903678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52903672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d987271ad9a0cc4aa0d640129b54f4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SteamBootstrap
 --- !u!1 &221564264
 GameObject:
   m_ObjectHideFlags: 0
