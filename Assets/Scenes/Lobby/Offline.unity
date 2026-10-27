@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 52903676}
   - component: {fileID: 52903677}
   - component: {fileID: 52903678}
+  - component: {fileID: 52903679}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -261,6 +262,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d987271ad9a0cc4aa0d640129b54f4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SteamBootstrap
+--- !u!114 &52903679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52903672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6271743a984c84940a02c9f723d79d58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SteamLobby
 --- !u!1 &221564264
 GameObject:
   m_ObjectHideFlags: 0

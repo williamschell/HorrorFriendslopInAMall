@@ -27,9 +27,7 @@ namespace MirrorBasics
 
         public void HostGame()
         {
-            discovery.StopDiscovery();
-            NetworkManager.singleton.StartHost();
-            discovery.AdvertiseServer();
+            SteamLobby.Instance.HostGame();
         }
 
         public void JoinGame()
