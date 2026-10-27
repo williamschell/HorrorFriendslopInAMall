@@ -32,11 +32,7 @@ namespace MirrorBasics
 
         public void JoinGame()
         {
-            if (searching) return;
-            searching = true;
-            SetStatus("looking for a lobby... or somethin..");
-            discovery.StartDiscovery();
-            StartCoroutine(SearchTimeout());
+            SteamLobby.Instance.JoinFirstLobby(SetStatus);
         }
 
         // for local testing....
