@@ -119,7 +119,7 @@ public class NetworkGetAround: NetworkBehaviour
             Debug.Log("crouch callback: " + crouch);
         }
 
-        public void OnAim(InputValue value)
+        public void OnEquipDevice(InputValue value)
         {
             if (!isLocalPlayer) return;
 
@@ -146,44 +146,17 @@ public class NetworkGetAround: NetworkBehaviour
             }
         }
 
-        public void OnEquipDevice(InputValue value)
-        {
-            // if (!isLocalPlayer) return;
+        // public void OnEquipDevice(InputValue value)
+        // {
+        //     // if (!isLocalPlayer) return;
 
-            EquipDevice = value.isPressed;
-            {
-                ToggleActiveDevice();
-            }
-        }
+        //     EquipDevice = value.isPressed;
+        //     {
+        //         ToggleActiveDevice();
+        //     }
+        // }
 
-        private void ToggleActiveDevice()
-        {
-            if (polaroidGameObject == null || polaroidDevice ==null)
-            {
-                Debug.LogWarning("[Equipment] Polaroid references are not assigned in NetworkGetAround!");
-                return;
-            }
-
-            // check if currently active in hands
-            bool isEquiped = polaroidGameObject.activeSelf;
-
-            if (isEquiped)
-            {
-                // put away
-                polaroidGameObject.SetActive(false);
-                activeDevice = null; //clear device so clicking/aiming does nothing while away
-                Debug.Log("[Equipment] Polaroid put away.");
-            }
-            else
-            {
-                // take out
-                polaroidGameObject.SetActive(true);
-                activeDevice = polaroidDevice; //assign active device 
-                Debug.Log("[Equipment] Polaroid equipped!");
-            }
-
-            
-        }
+        
 
     #endif
 
