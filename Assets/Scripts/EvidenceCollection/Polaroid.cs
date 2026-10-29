@@ -11,6 +11,7 @@ public class Polaroid : NetworkRecordingDevice
     [SerializeField] private Camera lensRenderCamera;
     [SerializeField] private float cameraFOV = 45f;
     [SerializeField] private GameObject viewfinderOverlay;
+    [SerializeField] private NetworkRecordingDevice activeDevice;
 
     [Header("camera zoom settings")]
     [SerializeField] private float defaultFOV = 60f;
@@ -44,6 +45,11 @@ public class Polaroid : NetworkRecordingDevice
     {
         if (phase == DeviceInputPhase.Started || phase == DeviceInputPhase.Performed)
         {
+                // take out
+                //polaroidGameObject.SetActive(true);
+                activeDevice = lensRenderCamera; //assign active device 
+                Debug.Log("[Equipment] Polaroid equipped!");
+
             // show viewfinder UI overlay
             if (viewfinderOverlay != null) viewfinderOverlay.SetActive(true);
                 Debug.Log("[Polaroid] Aim started: Viewfinder ON");
@@ -54,13 +60,65 @@ public class Polaroid : NetworkRecordingDevice
         }
         else if (phase == DeviceInputPhase.Canceled)
         {
+                // put away
+                polaroidGameObject.SetActive(false);
+                activeDevice = null; //clear device so clicking/aiming does nothing while away
+                Debug.Log("[Equipment] Polaroid put away.");
+
             // hide viewfinder UI overlay
             if (viewfinderOverlay != null) viewfinderOverlay.SetActive(false);
             
             // reset main player camera FOV to default
             if (lensRenderCamera != null) lensRenderCamera.fieldOfView = defaultFOV;
         }
-    }
+
+    //     if (polaroidGameObject == null || polaroidDevice ==null)
+    //         {
+    //             Debug.LogWarning("[Equipment] Polaroid references are not assigned in NetworkGetAround!");
+    //             return;
+    //         }
+
+    //         // check if currently active in hands
+    //         bool isEquiped = polaroidGameObject.activeSelf;
+
+    //         if (isEquiped)
+    //         {
+
+    //         }
+    //         else
+    //         {
+
+    //         }
+    // }
+
+    // public void ToggleActiveDevice()
+        // {
+        //     if (polaroidGameObject == null || polaroidDevice ==null)
+        //     {
+        //         Debug.LogWarning("[Equipment] Polaroid references are not assigned in NetworkGetAround!");
+        //         return;
+        //     }
+
+        //     // check if currently active in hands
+        //     bool isEquiped = polaroidGameObject.activeSelf;
+
+        //     if (isEquiped)
+        //     {
+        //         // put away
+        //         polaroidGameObject.SetActive(false);
+        //         activeDevice = null; //clear device so clicking/aiming does nothing while away
+        //         Debug.Log("[Equipment] Polaroid put away.");
+        //     }
+        //     else
+        //     {
+        //         // take out
+        //         polaroidGameObject.SetActive(true);
+        //         activeDevice = polaroidDevice; //assign active device 
+        //         Debug.Log("[Equipment] Polaroid equipped!");
+        //     }
+
+            
+        // }
 
     // Capture input phase (firing the camera snapshot)
     protected override void HandleDeviceUseInput(DeviceInputPhase phase)
