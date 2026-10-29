@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using Mirror;
-using Mirror.Discovery;
+﻿using Mirror;
 using TMPro;
 using UnityEngine;
 
@@ -8,58 +6,75 @@ namespace MirrorBasics
 {
     public class AutoHostClient : MonoBehaviour
     {
-
+        [Header("UI References")]
         [SerializeField] TMP_Text statusText;
 
-        NetworkDiscovery discovery;
-        bool searching;
+        [Header("local testing check both for local trust bro")]
+        [SerializeField] bool triggerLocalHost;
+        [SerializeField] bool triggerLocalJoin;
+
+        Transport kcpTransport;
+        Transport steamTransport;
 
         void Start()
         {
-            discovery = NetworkManager.singleton.GetComponent<NetworkDiscovery>();
-            discovery.OnServerFound.AddListener(OnServerFound);
-        }
-
-        void OnDestroy()
-        {
-            if (discovery != null) discovery.OnServerFound.RemoveListener(OnServerFound);
+            foreach (Transport t in NetworkManager.singleton.GetComponents<Transport>())
+            {
+                if (t is kcp2k.KcpTransport) kcpTransport = t;
+                else steamTransport = t;
+            }
         }
 
         public void HostGame()
         {
+            if (triggerLocalHost)
+            {
+                HostLocal();
+                return;
+            }
+
+            if (!UseTransport(steamTransport, "steam")) return;
             SteamLobby.Instance.HostGame();
         }
 
         public void JoinGame()
         {
+            if (triggerLocalJoin)
+            {
+                JoinLocal();
+                return;
+            }
+
+            if (!UseTransport(steamTransport, "steam")) return;
             SteamLobby.Instance.JoinFirstLobby(SetStatus);
         }
 
-        // for local testing....
+        public void HostLocal()
+        {
+            if (!UseTransport(kcpTransport, "KCP")) return;
+            SetStatus("hosting local server or somethin...");
+            NetworkManager.singleton.StartHost();
+        }
+
         public void JoinLocal()
         {
+            if (!UseTransport(kcpTransport, "KCP")) return;
+            SetStatus("connecting to localhost...");
             NetworkManager.singleton.networkAddress = "localhost";
             NetworkManager.singleton.StartClient();
         }
 
-        void OnServerFound(ServerResponse info)
+        bool UseTransport(Transport transport, string label)
         {
-            if (!searching) return;
-            searching = false;
-            discovery.StopDiscovery();
-            SetStatus("JOINING IT WORKED HOLY SHIZ...");
-            NetworkManager.singleton.StartClient(info.uri);
-        }
-
-        IEnumerator SearchTimeout()
-        {
-            yield return new WaitForSeconds(10f);
-            if (searching)
+            if (transport == null)
             {
-                searching = false;
-                discovery.StopDiscovery();
-                SetStatus("no lobbies found....");
+                SetStatus($"no {label} transport on the NetworkManager....");
+                return false;
             }
+
+            NetworkManager.singleton.transport = transport;
+            Transport.active = transport;
+            return true;
         }
 
         void SetStatus(string message)

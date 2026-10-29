@@ -495,9 +495,6 @@ PrefabInstance:
       addedObject: {fileID: 2401969860144324716}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 668929702135165018}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2378845826288108690}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
       insertIndex: -1
@@ -505,6 +502,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5299406256505976136}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9174113230068941449}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2094949548578528611}
   m_SourcePrefab: {fileID: 100100000, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
 --- !u!1 &3621200721894489524 stripped
 GameObject:
@@ -528,7 +531,7 @@ CapsuleCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5353906685972267264}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 57fb28c143f4dfe45924df61647a3841, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -576,33 +579,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  gameplayManager: {fileID: 0}
   isBeingRecorded: 0
---- !u!143 &668929702135165018
-CharacterController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5353906685972267264}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Height: 2
-  m_Radius: 0.5
-  m_SlopeLimit: 90
-  m_StepOffset: 0.3
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &2378845826288108690
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -625,6 +602,14 @@ MonoBehaviour:
   gravity: -20
   mouseSensitivity: 0.1
   maxLookAngle: 80
+  wallCheckDistance: 0.6
+  groundCheckDistance: 0.25
+  surfaceAlignSpeed: 8
+  fallOffDelay: 0.3
+  letGoCooldown: 0.5
+  walkableLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &2845590628959593999
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -674,8 +659,52 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  attackRange: 2.5
+  attackRange: 8
   attackAngle: 60
   attackCooldown: 1.5
   knockoutSeconds: 30
   eyeHeight: 1.5
+--- !u!54 &9174113230068941449
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5353906685972267264}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 2
+--- !u!114 &2094949548578528611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5353906685972267264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9a4550cf1309d41bdde52f4d6a9b3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlienCarry
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  carryPoint: {fileID: 0}
+  pickupRange: 3
