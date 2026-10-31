@@ -1,12 +1,12 @@
-// using System.Collections;
-// using System.Collections.Generic;
-// using UnityEngine;
-// using Mirror;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Mirror;
 
 
 
-// public class Polaroid : NetworkRecordingDevice
-// {
+public class Polaroid// : NetworkRecordingDevice
+{
 //     [Header("Camera Settings")]
 //     [SerializeField] private Camera lensRenderCamera;
 //     [SerializeField] private float cameraFOV = 45f;
@@ -251,4 +251,4 @@
 //         }
 //         Debug.Log($"[SERVER REWARD] Awarded {points} points for capturing {targetIdentity.name}'s {limbName}!");
 //     }
-// }
+}
