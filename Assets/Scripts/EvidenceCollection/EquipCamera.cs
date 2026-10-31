@@ -34,12 +34,12 @@ void Start()
     {
         isEquipped = !isEquipped;
 
-        OnEquipChanged(isEquipped);
+        OnEquipChanged(!isEquipped, isEquipped);
 
 
     }
 
-    void OnEquipChanged(bool newState)
+    void OnEquipChanged(bool oldState, bool newState)
     {
         // cameraModel.SetActive(newState);
 
