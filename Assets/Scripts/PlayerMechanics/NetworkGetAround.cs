@@ -12,16 +12,16 @@ public class NetworkGetAround: NetworkBehaviour
     public bool jump;
     public bool sprint;
     public bool crouch;
-    public bool EquipDevice;
+    // public bool EquipDevice;
 
     [Header("cursor settings")]
     public bool cursorLocked = true;
     public bool cursorLook = true;
 
-    [Header("Recording Equipment")]
-    [SerializeField] private NetworkRecordingDevice activeDevice;
-    [SerializeField] private GameObject polaroidGameObject; //polaroid child
-    [SerializeField] private NetworkRecordingDevice polaroidDevice; //polaroid component
+    // [Header("Recording Equipment")]
+    // [SerializeField] private NetworkRecordingDevice activeDevice;
+    // [SerializeField] private GameObject polaroidGameObject; //polaroid child
+    // [SerializeField] private NetworkRecordingDevice polaroidDevice; //polaroid component
 
     public bool analogMovement;
 
@@ -119,32 +119,32 @@ public class NetworkGetAround: NetworkBehaviour
             Debug.Log("crouch callback: " + crouch);
         }
 
-        public void OnEquipDevice(InputValue value)
-        {
-            if (!isLocalPlayer) return;
+        // public void OnEquipDevice(InputValue value)
+        // {
+        //     if (!isLocalPlayer) return;
 
-            DeviceInputPhase phase = value.isPressed 
-                ? DeviceInputPhase.Started 
-                : DeviceInputPhase.Canceled;
+        //     DeviceInputPhase phase = value.isPressed 
+        //         ? DeviceInputPhase.Started 
+        //         : DeviceInputPhase.Canceled;
             
-            if (activeDevice != null)
-            {
-                activeDevice.ReceiveAimInput(phase);
-            }
-        }
+        //     if (activeDevice != null)
+        //     {
+        //         activeDevice.ReceiveAimInput(phase);
+        //     }
+        // }
 
-        public void OnUse(InputValue value)
-        {
-            // if (!isLocalPlayer) return;
+        // public void OnUse(InputValue value)
+        // {
+        //     // if (!isLocalPlayer) return;
 
-            // For taking a photo or firing the use action, Performed or Started works well
-            if (value.isPressed && activeDevice != null)
-            {
-                activeDevice.ReceiveAimInput(DeviceInputPhase.Performed);
+        //     // For taking a photo or firing the use action, Performed or Started works well
+        //     if (value.isPressed && activeDevice != null)
+        //     {
+        //         activeDevice.ReceiveAimInput(DeviceInputPhase.Performed);
 
                 
-            }
-        }
+        //     }
+        // }
 
         // public void OnEquipDevice(InputValue value)
         // {

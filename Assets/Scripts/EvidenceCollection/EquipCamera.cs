@@ -1,7 +1,5 @@
-using Unity;
 using Mirror;
 using UnityEngine;
-using Unity.VisualScripting;
 
 
 public class EquipCamera : NetworkBehaviour
@@ -50,6 +48,11 @@ void Start()
             if (newState)
             {
                 Debug.Log("Viewfinder Active! Ready to take a picture.");
+            }
+
+            else
+            {
+                Debug.Log ("Camera away");
             }
         }
     }
