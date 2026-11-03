@@ -1,0 +1,145 @@
+Shader "Custom/Ultrasound"
+{
+    Properties
+    {
+        _Tint ("Tint", Color) = (0.95, 0.88, 0.75, 1)
+
+        [Header(Always Visible Around You)]
+        _NearRadius ("Radius (meters)", Float) = 4
+        _NearBrightness ("Brightness", Range(0, 2)) = 1
+
+        [Header(Scans)]
+        _PulseInterval ("Pulse Every (seconds)", Float) = 2.5
+        _PulseSpeed ("Pulse Speed (m/s)", Float) = 25
+        _MaxDistance ("Pulse Reach (meters)", Float) = 50
+        _FadeTime ("Fade After Reveal (seconds)", Float) = 1.2
+        _ScanBrightness ("Scan Brightness", Range(0, 2)) = 0.8
+        _ScanDistanceDim ("Far Stuff Dimmer", Range(0, 0.2)) = 0.03
+        _FrontStrength ("Wavefront Brightness", Range(0, 3)) = 1.2
+        _PulseWidth ("Wavefront Width (meters)", Float) = 1.5
+
+        [Header(Look)]
+        _SceneAmount ("Real Lighting Leak", Range(0, 1)) = 0.3
+        _EdgeStrength ("Edge Strength", Float) = 2.5
+        _EdgeWidth ("Edge Width (pixels)", Float) = 1.5
+        _Grain ("Speckle Amount", Range(0, 1)) = 0.5
+        _GrainSize ("Speckle Size (pixels)", Float) = 2
+        _FanAmount ("Fan Shape", Range(0, 1)) = 0.6
+        _FanAngle ("Fan Half Angle", Range(10, 80)) = 42
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+        ZWrite Off Cull Off ZTest Always
+
+        Pass
+        {
+            Name "Ultrasound"
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+            half4 _Tint;
+            float _NearRadius, _NearBrightness;
+            float _PulseInterval, _PulseSpeed, _MaxDistance, _FadeTime;
+            float _ScanBrightness, _ScanDistanceDim, _FrontStrength, _PulseWidth;
+            float _SceneAmount, _EdgeStrength, _EdgeWidth;
+            float _Grain, _GrainSize, _FanAmount, _FanAngle;
+
+            float WorldDistance(float2 uv)
+            {
+                float rawDepth = SampleSceneDepth(uv);
+                #if !UNITY_REVERSED_Z
+                    rawDepth = lerp(UNITY_NEAR_CLIP_VALUE, 1, rawDepth);
+                #endif
+                float3 worldPos = ComputeWorldSpacePosition(uv, rawDepth, UNITY_MATRIX_I_VP);
+                return distance(worldPos, _WorldSpaceCameraPos);
+            }
+
+
+            float EyeDepth(float2 uv)
+            {
+                return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+            }
+
+            float Scan(float age, float dist)
+            {
+                float since = age - dist / _PulseSpeed;
+                if (since < 0.0) return 0.0;
+
+                float glow = exp(-since / max(_FadeTime, 0.01)) * _ScanBrightness;
+                float front = saturate(1.0 - since * _PulseSpeed / max(_PulseWidth, 0.01)) * _FrontStrength;
+                float dim = 1.0 / (1.0 + dist * _ScanDistanceDim);
+                return (glow + front) * dim;
+            }
+
+            float Hash(float2 p)
+            {
+                p = frac(p * float2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return frac(p.x * p.y);
+            }
+
+            float FanMask(float2 uv)
+            {
+                float aspect = _ScreenParams.x / _ScreenParams.y;
+                float2 d = float2((uv.x - 0.5) * aspect, 1.2 - uv.y);
+                float angle = degrees(abs(atan2(d.x, d.y)));
+                float radius = length(d);
+
+                float sides = 1.0 - smoothstep(_FanAngle - 3.0, _FanAngle, angle);
+                float top = smoothstep(0.3, 0.38, radius);
+                float bottom = 1.0 - smoothstep(1.2, 1.28, radius);
+                return sides * top * bottom;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                float2 uv = input.texcoord;
+
+                float dist = WorldDistance(uv);
+
+                float ambient = exp(-dist / max(_NearRadius, 0.01)) * _NearBrightness;
+
+                float age = fmod(_Time.y, _PulseInterval);
+                float scan = max(Scan(age, dist), Scan(age + _PulseInterval, dist));
+                scan *= 1.0 - smoothstep(_MaxDistance * 0.75, _MaxDistance, dist);
+
+                float visible = ambient + scan;
+                float v = visible;
+
+
+                half3 scene = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb;
+                float lum = dot(scene, half3(0.299, 0.587, 0.114));
+                v *= lerp(1.0, saturate(lum * 2.0), _SceneAmount);
+
+
+                float depth = EyeDepth(uv);
+                float2 texel = _EdgeWidth / _ScreenParams.xy;
+                float dl = EyeDepth(uv - float2(texel.x, 0));
+                float dr = EyeDepth(uv + float2(texel.x, 0));
+                float dd = EyeDepth(uv - float2(0, texel.y));
+                float du = EyeDepth(uv + float2(0, texel.y));
+                float edge = saturate((abs(dl - dr) + abs(du - dd)) / max(depth, 0.01) * _EdgeStrength);
+                v += edge * saturate(visible);
+
+
+                float2 cell = floor(uv * _ScreenParams.xy / max(_GrainSize, 1.0));
+                float speckle = Hash(cell + floor(_Time.y * 24.0));
+                v *= lerp(1.0, speckle * 2.0, _Grain);
+
+                v *= lerp(1.0, FanMask(uv), _FanAmount);
+
+                return half4(_Tint.rgb * saturate(v), 1.0);
+            }
+            ENDHLSL
+        }
+    }
+}
