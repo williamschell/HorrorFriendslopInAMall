@@ -767,12 +767,8 @@ MonoBehaviour:
   jump: 1
   sprint: 1
   crouch: 1
-  EquipDevice: 0
   cursorLocked: 1
   cursorLook: 1
-  activeDevice: {fileID: 0}
-  polaroidGameObject: {fileID: 0}
-  polaroidDevice: {fileID: 0}
   analogMovement: 0
 --- !u!114 &2433618533169233678
 MonoBehaviour:
@@ -879,6 +875,12 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   playerCamera: {fileID: 3806523695985340509}
+  maxScanDistance: 30
+  photoCooldown: 1
+  nextPhotoTime: 1.5
+  targetConfigs:
+  - targetName: Alien
+    proofAmountValue: 50
 --- !u!1 &7172618554944175606
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,29 +1,42 @@
 using Mirror;
 using UnityEngine;
 using System.Collections;
-using UnityEngine.Networking; 
+using System.Collections.Generic;
 
+[System.Serializable]
+public struct TargetScoreConfig
+    {
+        [Tooltip("Target object")]
+        public string targetName;
+
+        [Tooltip("Value of object")]
+        public float proofAmountValue;
+    }
 
 public class EquipCamera : NetworkBehaviour
 {
-[Header("Camera Settings")]
-[SerializeField] public Camera playerCamera;
-public RenderTexture renderTexture;
-public string serverUr1l = "http://localhost:5000/upload";
+    [Header("Camera Settings")]
+    [SerializeField] public Camera playerCamera;
 
-[SyncVar(hook = nameof(OnEquipChanged))]
-private bool isEquipped = false;
 
-[Header("Lens Settings")]
-[SerializeField] public float photoFov = 35f;
-public float photoCooldown = 1.5f;
+    [SyncVar(hook = nameof(OnEquipChanged))]
+    private bool isEquipped = false;
 
-private float nextPhotoTime = 0f;
+    [Header("Scanner Settings")]
+    [SerializeField] public float maxScanDistance = 30f;
+    [SerializeField] public float photoCooldown = 1.0f;
+    [SerializeField] private float nextPhotoTime = 1.5f;
 
-void Start()
+
+    [Header("Target Score Configurations")]
+    [Tooltip("Target Prefab")]
+        public List<TargetScoreConfig> targetConfigs;
+
+    void Start()
     {
-    // cameraModel.SetActive(false);
+        // cameraModel.SetActive(false);
     }
+
 
     void Update()
     {
@@ -35,14 +48,13 @@ void Start()
             Debug.Log("Camera toggle");
         }
 
+        // Click Left Mouse Button to take a photo (ONLY if equipped and off cooldown)
         if (isEquipped && Input.GetMouseButtonDown(0))
         {
             if (Time.time >= nextPhotoTime)
             {
                 nextPhotoTime = Time.time + photoCooldown;
-
-                // Trigger the capture workflow and give it a target name string
-                StartCoroutine(CaptureSequence("Intended_Target"));
+                PerformTargetScan();
             }
         }
     }
@@ -51,12 +63,7 @@ void Start()
     void CmdToggleCamera()
     {
         isEquipped = !isEquipped;
-        // Note: In newer versions of Mirror, the Hook fires automatically on the host, 
-        // but leaving your manual call safe here ensures it syncs across older versions.
-
         OnEquipChanged(!isEquipped, isEquipped);
-
-
     }
 
     void OnEquipChanged(bool oldState, bool newState)
@@ -79,50 +86,67 @@ void Start()
         }
     }
 
-    // PHOTO TRANSMISSION PIPELINE
-    private IEnumerator CaptureSequence(string targetName)
+    // Raycast Track and score system
+    private void PerformTargetScan()
     {
-        // Wait until the camera finishes drawing the current frame to the screen
-        yield return new WaitForEndOfFrame();
+        // Shoot an invisible laser straight down the center of your screen
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
+        RaycastHit hit;
 
-        // Save original view properties
-        float originalFOV = playerCamera.fieldOfView;
-
-        playerCamera.fieldOfView = photoFov; // zoom in FOV
-        playerCamera.targetTexture = renderTexture; // use canvas asset
-        playerCamera.Render(); // render 1 frame
-
-        // Pull the freshly rendered pixels straight out of GPU canvas memory
-        RenderTexture.active = renderTexture;
-        Texture2D snapshot = new Texture2D(renderTexture.width, renderTexture.height, TextureFormat.RGB24, false);
-        snapshot.ReadPixels(new Rect(0,0, renderTexture.width, renderTexture.height), 0, 0);
-        snapshot.Apply();
-
-        // IMMEDIATELY restore the player camera so the monitor view doesn't break or glitch
-        RenderTexture.active = null;
-        playerCamera.targetTexture = null;
-        playerCamera.fieldOfView = originalFOV;
-
-        // Package into light compressed JPEG data and delete raw texture from laptop RAM
-        byte[] imageBytes = snapshot.EncodeToJPG(75);
-        Destroy(snapshot);
-
-        // Dispatched directly to your class Python server manager outside Mirror channel
-        WWWForm form = new WWWForm();
-        form.AddBinaryData("photo", imageBytes, "target.jpg", "image/jpeg");
-        form.AddField("targetName", targetName);
-
-        using (UnityWebRequest www = UnityWebRequest.Post(serverUr1l, form))
+        if (Physics.Raycast(ray, out hit, maxScanDistance))
         {
-            yield return www.SendWebRequest();
-            if (www.result == UnityWebRequest.Result.Success)
+            string hitObjectName = hit.collider.gameObject.name;
+            Debug.Log($"[CLIENT] Scanner hit target: {hitObjectName}");
+
+            // pass the string name up to the server authority method
+            CmdAddScore(hitObjectName);
+        }
+        else
+        {
+            Debug.Log("[CLIENT] Scan missed! No target in sight.");
+        }               
+    }
+
+    // Server-side processing linked to gameplay manager
+    [Command]
+    private void CmdAddScore(string hitObjectName)
+    {
+        float proofAmountToGive = 0f;
+        bool isValidTargetFound = false;
+
+        // Loop through your inspector-created list to check for a matching target name
+        foreach (var config in targetConfigs)
+        {
+            if (config.targetName !=null)
             {
-                Debug.Log($"Snapshot of '{targetName}' successfull");
+                if (hitObjectName.Contains(config.targetName))
+                {
+                    proofAmountToGive = config.proofAmountValue;
+                    isValidTargetFound = true;
+                    break; // Exit loop at end of match
+                }
+            }
+        }
+
+        // Find Gamplay Manager in scene hierarchy
+        if (!isValidTargetFound)
+        {    
+            GameplayManager gameManager = Object.FindAnyObjectByType<GameplayManager>();
+
+            if (gameManager != null)
+            {
+                // call function directly on server isntance
+                gameManager.AddProof(proofAmountToGive);
+                Debug.Log($"[SERVER] Valid target matched: {hitObjectName}. Added {proofAmountToGive} proof!");
             }
             else
             {
-                Debug.LogError($"Web request failed: {www.error}");
+                Debug.LogError("[SERVER] Could not find GameplayManager script in the scene! Ensure it is attached to an object.");
             }
+        }
+        else
+        {
+            Debug.Log($"[SERVER] Raycast blocked by non-target object: '{hitObjectName}'. 0 points awarded.");
         }
     }
 }
