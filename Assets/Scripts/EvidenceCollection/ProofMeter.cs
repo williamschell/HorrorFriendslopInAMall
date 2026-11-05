@@ -26,6 +26,7 @@ public class ProofMeter : MonoBehaviour
         if (gameManager == null)
         {
             gameManager = Object.FindAnyObjectByType<GameplayManager>();
+            return;
         }
 
         // read public variables from gameplaymanager
