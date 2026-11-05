@@ -34,6 +34,7 @@ public class HumanKnockout : NetworkBehaviour
     public float cameraSmoothing = 5f;
 
     public float SecondsLeft => isKnockedOut ? Mathf.Max(0f, (float)(wakeUpTime - NetworkTime.time)) : 0f;
+    public Vector3 BodyPosition => HasRagdoll && isKnockedOut ? Hips.position : transform.position;
 
     CharacterController controller;
     Rigidbody[] bones = new Rigidbody[0];
