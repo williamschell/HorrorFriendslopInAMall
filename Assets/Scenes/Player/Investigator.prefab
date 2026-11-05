@@ -137,7 +137,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &4130625799993816439
 Transform:
   m_ObjectHideFlags: 0
@@ -266,7 +266,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 275430760581076459}
-  - component: {fileID: 3202813463755674832}
   m_Layer: 6
   m_Name: PolaroidDevice
   m_TagString: Untagged
@@ -291,38 +290,6 @@ Transform:
   - {fileID: 2997908572436951231}
   m_Father: {fileID: 4130625799993816439}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3202813463755674832
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2464833159844109884}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eaf27d7694452e246ae839e5c222d06d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Polaroid
-  syncDirection: 0
-  syncMode: 0
-  syncInterval: 0
-  InteractionPoint: {fileID: 8753858206822249130}
-  TargetLayer:
-    serializedVersion: 2
-    m_Bits: 8
-  ObstacleLayer:
-    serializedVersion: 2
-    m_Bits: 119
-  MaxRange: 30
-  PlayerCamera: {fileID: 3806523695985340509}
-  lensRenderCamera: {fileID: 3806523695985340509}
-  cameraFOV: 45
-  viewfinderOverlay: {fileID: 0}
-  defaultFOV: 60
-  zoomedFOV: 30
-  developCooldown: 3
-  flashOverlayCanvasGroup: {fileID: 0}
-  worldFlashLight: {fileID: 0}
 --- !u!1 &3188065653860760287
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,8 +612,8 @@ GameObject:
   - component: {fileID: 7216755421863931580}
   - component: {fileID: 2433618533169233678}
   - component: {fileID: 1606675324874899033}
-  - component: {fileID: 3719788103040918374}
   - component: {fileID: 2526831847530616915}
+  - component: {fileID: 8901522752879839914}
   m_Layer: 6
   m_Name: Investigator
   m_TagString: Untagged
@@ -802,7 +769,6 @@ MonoBehaviour:
   crouch: 1
   cursorLocked: 1
   cursorLook: 1
-  activeDevice: {fileID: 3202813463755674832}
   analogMovement: 0
 --- !u!114 &2433618533169233678
 MonoBehaviour:
@@ -863,38 +829,6 @@ MonoBehaviour:
   minStamina: 0
   runStaminaDrain: 20
   rechargeRate: 15
---- !u!114 &3719788103040918374
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5895953543928037704}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eaf27d7694452e246ae839e5c222d06d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Polaroid
-  syncDirection: 0
-  syncMode: 0
-  syncInterval: 0
-  InteractionPoint: {fileID: 8753858206822249130}
-  TargetLayer:
-    serializedVersion: 2
-    m_Bits: 8
-  ObstacleLayer:
-    serializedVersion: 2
-    m_Bits: 0
-  MaxRange: 30
-  PlayerCamera: {fileID: 3806523695985340509}
-  lensRenderCamera: {fileID: 3806523695985340509}
-  cameraFOV: 45
-  viewfinderOverlay: {fileID: 3188065653860760287}
-  defaultFOV: 60
-  zoomedFOV: 30
-  developCooldown: 3
-  flashOverlayCanvasGroup: {fileID: 418132961114637188}
-  worldFlashLight: {fileID: 4928974957834617661}
 --- !u!114 &2526831847530616915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -910,9 +844,10 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+  carrier: {fileID: 0}
   isKnockedOut: 0
   disableWhileKnockedOut:
-  - {fileID: 3719788103040918374}
+  - {fileID: 0}
   - {fileID: 1606675324874899033}
   - {fileID: 2433618533169233678}
   - {fileID: 7216755421863931580}
@@ -924,6 +859,28 @@ MonoBehaviour:
   cameraDistance: 3
   cameraHeight: 2
   cameraSmoothing: 5
+--- !u!114 &8901522752879839914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0abe3b21eecbb4c49b8e5c0413ad6bb7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EquipCamera
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  playerCamera: {fileID: 3806523695985340509}
+  maxScanDistance: 30
+  photoCooldown: 1
+  nextPhotoTime: 1.5
+  targetConfigs:
+  - targetName: Alien
+    proofAmountValue: 50
 --- !u!1 &7172618554944175606
 GameObject:
   m_ObjectHideFlags: 0

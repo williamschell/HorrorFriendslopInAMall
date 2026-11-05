@@ -6,8 +6,11 @@ public class HumanKnockout : NetworkBehaviour
 {
     public static readonly List<HumanKnockout> All = new List<HumanKnockout>();
 
+    // declared BEFORE isKnockedOut on purpose: Mirror syncs in this order,
+    // so these have already arrived when the isKnockedOut hook runs
     [SyncVar] Vector3 launchDirection;
     [SyncVar] double wakeUpTime;
+    [SyncVar(hook = nameof(OnCarrierChanged))] public NetworkIdentity carrier; // the alien holding us, or null
 
     [SyncVar(hook = nameof(OnKnockedOutChanged))]
     public bool isKnockedOut;
@@ -31,6 +34,7 @@ public class HumanKnockout : NetworkBehaviour
     public float cameraSmoothing = 5f;
 
     public float SecondsLeft => isKnockedOut ? Mathf.Max(0f, (float)(wakeUpTime - NetworkTime.time)) : 0f;
+    public Vector3 BodyPosition => HasRagdoll && isKnockedOut ? Hips.position : transform.position;
 
     CharacterController controller;
     Rigidbody[] bones = new Rigidbody[0];
@@ -46,8 +50,10 @@ public class HumanKnockout : NetworkBehaviour
     Vector3 cameraPosition;
     Quaternion cameraRotation;
     bool[] wasEnabled;
+    Transform carryPoint;
 
     bool HasRagdoll => bones.Length > 0;
+
 
     Rigidbody Hips => bones[0];
 
@@ -90,7 +96,7 @@ public class HumanKnockout : NetworkBehaviour
     public override void OnStartServer() { All.Add(this); }
     public override void OnStopServer() { All.Remove(this); }
 
-     [Server]
+    [Server]
     public void KnockOut(float seconds, Vector3 hitDirection)
     {
         if (isKnockedOut) return;
@@ -100,20 +106,52 @@ public class HumanKnockout : NetworkBehaviour
         wakeUpTime = NetworkTime.time + seconds;
         isKnockedOut = true;
 
-        // are we done here or what am i right?
         GameplayManager gm = GameplayManager.Instance;
         if (gm != null) gm.RefreshStandingHumans();
+    }
+
+    [Server]
+    public void PickUp(NetworkIdentity alien)
+    {
+        if (!isKnockedOut || carrier != null) return;
+        carrier = alien;
+    }
+
+    [Server]
+    public void Drop()
+    {
+        carrier = null;
     }
 
     void Update()
     {
         if (isServer && isKnockedOut && NetworkTime.time >= wakeUpTime)
         {
+            carrier = null;
             isKnockedOut = false;
 
             GameplayManager gm = GameplayManager.Instance;
             if (gm != null) gm.RefreshStandingHumans();
         }
+    }
+
+    void FixedUpdate()
+    {
+        if (carryPoint == null || !isKnockedOut || !HasRagdoll) return;
+        Hips.MovePosition(carryPoint.position);
+        Hips.MoveRotation(carryPoint.rotation);
+    }
+
+    void OnCarrierChanged(NetworkIdentity oldCarrier, NetworkIdentity newCarrier)
+    {
+        AlienCarry alien = newCarrier != null ? newCarrier.GetComponent<AlienCarry>() : null;
+        carryPoint = alien != null ? alien.carryPoint : null;
+
+        if (!HasRagdoll || !isKnockedOut) return;
+
+        bool held = carryPoint != null;
+        Hips.isKinematic = held;
+        foreach (Collider col in boneColliders) col.enabled = !held;
     }
 
     void LateUpdate()
@@ -167,7 +205,6 @@ public class HumanKnockout : NetworkBehaviour
         return found;
     }
 
-
     void OnKnockedOutChanged(bool wasKnockedOut, bool nowKnockedOut)
     {
         if (nowKnockedOut) GoLimp();
@@ -214,7 +251,6 @@ public class HumanKnockout : NetworkBehaviour
             if (isLocalPlayer) FollowBody();
 
             SetRagdoll(false);
-
 
             model.SetParent(modelParent, false);
             model.SetSiblingIndex(modelSiblingIndex);

@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 52903677}
   - component: {fileID: 52903678}
   - component: {fileID: 52903679}
+  - component: {fileID: 52903680}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -274,6 +275,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6271743a984c84940a02c9f723d79d58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SteamLobby
+--- !u!114 &52903680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52903672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b0fecffa3f624585964b0d0eb21b18e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Transports::kcp2k.KcpTransport
+  port: 7777
+  DualMode: 1
+  NoDelay: 1
+  Interval: 10
+  Timeout: 10000
+  RecvBufferSize: 7361536
+  SendBufferSize: 7361536
+  FastResend: 2
+  ReceiveWindowSize: 4096
+  SendWindowSize: 4096
+  MaxRetransmit: 40
+  MaximizeSocketBuffers: 1
+  ReliableMaxMessageSize: 297433
+  UnreliableMaxMessageSize: 1194
+  debugLog: 0
+  statisticsGUI: 0
+  statisticsLog: 0
 --- !u!1 &221564264
 GameObject:
   m_ObjectHideFlags: 0
@@ -1678,6 +1708,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MirrorBasics.AutoHostClient
   statusText: {fileID: 576523384}
+  triggerLocalHost: 1
+  triggerLocalJoin: 1
 --- !u!4 &1596637273
 Transform:
   m_ObjectHideFlags: 0
