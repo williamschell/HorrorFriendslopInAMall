@@ -51,6 +51,7 @@ public class HumanKnockout : NetworkBehaviour
     Quaternion cameraRotation;
     bool[] wasEnabled;
     Transform carryPoint;
+    SkinnedMeshRenderer[] skinnedMeshes = new SkinnedMeshRenderer[0];
 
     bool HasRagdoll => bones.Length > 0;
 
@@ -76,7 +77,11 @@ public class HumanKnockout : NetworkBehaviour
         modelScale = model.localScale;
 
         bones = model.GetComponentsInChildren<Rigidbody>(true);
-        if (HasRagdoll) boneColliders = model.GetComponentsInChildren<Collider>(true);
+        if (HasRagdoll)
+        {
+            boneColliders = model.GetComponentsInChildren<Collider>(true);
+            skinnedMeshes = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        }
         bonePositions = new Vector3[bones.Length];
         boneRotations = new Quaternion[bones.Length];
         for (int i = 0; i < bones.Length; i++)
@@ -150,7 +155,7 @@ public class HumanKnockout : NetworkBehaviour
         if (!HasRagdoll || !isKnockedOut) return;
 
         bool held = carryPoint != null;
-        Hips.isKinematic = held;
+        SetBoneKinematic(Hips, held);
         foreach (Collider col in boneColliders) col.enabled = !held;
     }
 
@@ -236,7 +241,11 @@ public class HumanKnockout : NetworkBehaviour
             SetRagdoll(true);
 
             Vector3 boooooyahhhh = launchDirection * launchForce + Vector3.up * launchUpForce;
-            Hips.AddForce(boooooyahhhh, ForceMode.Impulse);
+            // spread the launch over every bone by mass. shoving only the hips starts them
+            // around 100 m/s, fast enough to go straight through the floor
+            float totalMass = 0f;
+            foreach (Rigidbody bone in bones) totalMass += bone.mass;
+            foreach (Rigidbody bone in bones) bone.AddForce(boooooyahhhh * (bone.mass / totalMass), ForceMode.Impulse);
         }
         // no ragdoll? rotate.... (lame)
         else if (model != null) model.RotateAround(transform.position, transform.right, -90f);
@@ -288,7 +297,18 @@ public class HumanKnockout : NetworkBehaviour
 
     void SetRagdoll(bool limp)
     {
-        foreach (Rigidbody bone in bones) bone.isKinematic = !limp;
+        // the mesh's bounds don't follow a flying ragdoll, so the camera culls it while it's still on screen
+        foreach (SkinnedMeshRenderer mesh in skinnedMeshes) mesh.updateWhenOffscreen = limp;
+
+        foreach (Rigidbody bone in bones) SetBoneKinematic(bone, !limp);
         foreach (Collider col in boneColliders) col.enabled = limp;
+    }
+
+    static void SetBoneKinematic(Rigidbody bone, bool kinematic)
+    {
+        // kinematic bodies can't use Continuous, so the order matters here
+        if (kinematic) bone.collisionDetectionMode = CollisionDetectionMode.Discrete;
+        bone.isKinematic = kinematic;
+        if (!kinematic) bone.collisionDetectionMode = CollisionDetectionMode.Continuous;
     }
 }
