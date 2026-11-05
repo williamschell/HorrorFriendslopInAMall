@@ -11,7 +11,7 @@ public class GameplayManager : NetworkBehaviour
     public Transform[] alienSpawnPoints;
 
     [Header("rules")]
-    public float proofToWin = 25f;
+    [SerializeField] public float proofToWin = 0f;
     [Tooltip("how long the win screen shows before everyone goes back to the lobby")]
     public float secondsBeforeLobby = 6f;
 
