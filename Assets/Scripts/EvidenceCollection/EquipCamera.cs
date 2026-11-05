@@ -129,7 +129,7 @@ public class EquipCamera : NetworkBehaviour
         }
 
         // Find Gamplay Manager in scene hierarchy
-        if (!isValidTargetFound)
+        if (isValidTargetFound)
         {    
             GameplayManager gameManager = Object.FindAnyObjectByType<GameplayManager>();
 
