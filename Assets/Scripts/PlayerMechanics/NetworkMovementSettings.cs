@@ -175,6 +175,8 @@ public class NetworkMovementSettings : NetworkBehaviour
 
     private void LateUpdate()
     {
+        if (!isLocalPlayer) return;
+
         CameraRotation();
     }
 

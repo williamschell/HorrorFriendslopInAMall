@@ -211,7 +211,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5895953543928037704}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
   m_Name: 
@@ -307,7 +307,6 @@ MonoBehaviour:
   crouch: 1
   cursorLocked: 1
   cursorLook: 1
-  activeDevice: {fileID: 0}
   analogMovement: 0
 --- !u!114 &-2553822056567593042
 MonoBehaviour:
@@ -383,6 +382,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+  carrier: {fileID: 0}
   isKnockedOut: 0
   disableWhileKnockedOut: []
   model: {fileID: 1098194108775949580}
@@ -454,7 +454,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
       propertyPath: m_LocalPosition.z

@@ -110,7 +110,7 @@ MonoBehaviour:
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
-  m_RendererIndex: -1
+  m_RendererIndex: 1
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
@@ -137,6 +137,37 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &5060940711643711370
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 824552090803868215}
+  m_Layer: 3
+  m_Name: carrypointorsomething
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &824552090803868215
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5060940711643711370}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.37, z: 1.88}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4685772689691319226}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9100369785944485942
 GameObject:
   m_ObjectHideFlags: 0
@@ -483,6 +514,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2563434946065381908}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 824552090803868215}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
       insertIndex: -1
@@ -505,6 +539,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9174113230068941449}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2094949548578528611}
   m_SourcePrefab: {fileID: 100100000, guid: dda11e777e4b89941ab2341a749f68cc, type: 3}
 --- !u!1 &3621200721894489524 stripped
 GameObject:
@@ -688,3 +725,20 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 2
+--- !u!114 &2094949548578528611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5353906685972267264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9a4550cf1309d41bdde52f4d6a9b3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlienCarry
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  carryPoint: {fileID: 824552090803868215}
+  pickupRange: 10
