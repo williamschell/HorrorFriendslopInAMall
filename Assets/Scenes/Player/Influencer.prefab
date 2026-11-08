@@ -2226,6 +2226,7 @@ GameObject:
   - component: {fileID: 8966749348515816516}
   - component: {fileID: 6004886702445279898}
   - component: {fileID: -4533430040967325492}
+  - component: {fileID: 3954511156673138957}
   m_Layer: 0
   m_Name: Influencer
   m_TagString: Untagged
@@ -2406,6 +2407,27 @@ MonoBehaviour:
   CinemachineCameraTarget: {fileID: 0}
   TopClamp: 90
   BottomClamp: -90
+--- !u!114 &3954511156673138957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cffffa47a9ce1cc42bfcdf777bc8224a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfluencerPhone
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  playerCamera: {fileID: 0}
+  maxScanDistance: 30
+  scanInterval: 1
+  targetConfigs:
+  - targetName: Alien
+    proofAmountValue: 2
 --- !u!1 &6199743527813750657
 GameObject:
   m_ObjectHideFlags: 0
