@@ -52,7 +52,11 @@ public class HumanKnockout : NetworkBehaviour
     bool[] wasEnabled;
     Transform carryPoint;
     SkinnedMeshRenderer[] skinnedMeshes = new SkinnedMeshRenderer[0];
+    HumanCocoon cocoon;
 
+    public bool IsCocooned => cocoon != null && cocoon.isCocooned;
+    // knocked out or cocooned: can't attack back, record, or free anyone
+    public bool IsIncapacitated => isKnockedOut || IsCocooned;
     bool HasRagdoll => bones.Length > 0;
 
 
@@ -61,6 +65,7 @@ public class HumanKnockout : NetworkBehaviour
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        cocoon = GetComponent<HumanCocoon>();
 
         if (playerCamera != null)
         {
@@ -99,12 +104,20 @@ public class HumanKnockout : NetworkBehaviour
     }
 
     public override void OnStartServer() { All.Add(this); }
-    public override void OnStopServer() { All.Remove(this); }
+
+    public override void OnStopServer()
+    {
+        All.Remove(this);
+
+        // if the last free human leaves, everyone left might be cocooned
+        GameplayManager gm = GameplayManager.Instance;
+        if (gm != null && gm.isServer) gm.RefreshStandingHumans();
+    }
 
     [Server]
     public void KnockOut(float seconds, Vector3 hitDirection)
     {
-        if (isKnockedOut) return;
+        if (isKnockedOut || IsCocooned) return;
 
         hitDirection.y = 0f;
         launchDirection = hitDirection.sqrMagnitude > 0.001f ? hitDirection.normalized : -transform.forward;
@@ -130,14 +143,17 @@ public class HumanKnockout : NetworkBehaviour
 
     void Update()
     {
-        if (isServer && isKnockedOut && NetworkTime.time >= wakeUpTime)
-        {
-            carrier = null;
-            isKnockedOut = false;
+        if (isServer && isKnockedOut && NetworkTime.time >= wakeUpTime) EndKnockout();
+    }
 
-            GameplayManager gm = GameplayManager.Instance;
-            if (gm != null) gm.RefreshStandingHumans();
-        }
+    [Server]
+    public void EndKnockout()
+    {
+        carrier = null;
+        isKnockedOut = false;
+
+        GameplayManager gm = GameplayManager.Instance;
+        if (gm != null) gm.RefreshStandingHumans();
     }
 
     void FixedUpdate()

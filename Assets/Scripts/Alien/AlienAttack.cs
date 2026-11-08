@@ -75,7 +75,7 @@ public class AlienAttack : NetworkBehaviour
 
         foreach (HumanKnockout human in HumanKnockout.All)
         {
-            if (human == null || human.isKnockedOut) continue;
+            if (human == null || human.isKnockedOut || human.IsCocooned) continue;
 
             Vector3 chest = human.transform.position + Vector3.up * 1f;
             Vector3 toHuman = chest - eye;

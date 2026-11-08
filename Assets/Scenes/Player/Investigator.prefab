@@ -147,7 +147,7 @@ Transform:
   m_GameObject: {fileID: 1748245752652160177}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.56, z: 0.47}
+  m_LocalPosition: {x: 0, y: 1.573, z: 0.47}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -614,6 +614,7 @@ GameObject:
   - component: {fileID: 1606675324874899033}
   - component: {fileID: 2526831847530616915}
   - component: {fileID: 7565667119494526733}
+  - component: {fileID: 4471920365518820117}
   m_Layer: 6
   m_Name: Investigator
   m_TagString: Untagged
@@ -631,7 +632,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2313628449225977052}
@@ -787,7 +788,7 @@ MonoBehaviour:
   syncInterval: 0
   MoveSpeed: 4
   SprintSpeed: 10
-  RotationSpeed: 1
+  RotationSpeed: 2.5
   SpeedChangeRate: 10
   staminaBar: {fileID: 1606675324874899033}
   runStaminaDrain: 1
@@ -881,6 +882,27 @@ MonoBehaviour:
   targetConfigs:
   - targetName: Alien
     proofAmountValue: 50
+--- !u!114 &4471920365518820117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eebe287ae04d4a0fa3bb58cca0facc29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HumanCocoon
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  cocoonModel: {fileID: 0}
+  freeSeconds: 6
+  freeReach: 3
+  freeAimRadius: 1
+  freeProgress: 0
+  isCocooned: 0
 --- !u!1 &7172618554944175606
 GameObject:
   m_ObjectHideFlags: 0

@@ -83,6 +83,7 @@ public class NetworkMovementSettings : NetworkBehaviour
     #endif
     private CharacterController _controller;
     private NetworkGetAround _input;
+    private HumanCocoon _cocoon;
     private GameObject _mainCamera;
 
     private const float _threshold = 0.01f;
@@ -103,6 +104,7 @@ public class NetworkMovementSettings : NetworkBehaviour
     {
         _controller = GetComponent<CharacterController>();
         staminaBar = GetComponent<NetworkStaminaBar>();
+        _cocoon = GetComponent<HumanCocoon>();
         _input = GetComponent<NetworkGetAround>();
         
         // Clear inputs on clones right away
@@ -165,6 +167,9 @@ public class NetworkMovementSettings : NetworkBehaviour
     private void Update()
     {
         if (!isLocalPlayer) return;
+
+        // cocooned: LateUpdate still lets you look around, but no moving
+        if (_cocoon != null && _cocoon.isCocooned) return;
         
         GroundedCheck();
         Crouch();

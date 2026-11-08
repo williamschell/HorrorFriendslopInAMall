@@ -9,8 +9,8 @@ EditorBuildSettings:
     path: Assets/Scenes/Lobby/Offline.unity
     guid: b56625612d6be9f4ca498d72b886ce9d
   - enabled: 1
-    path: Assets/Scenes/Lobby/Game/Lobby Screen.unity
-    guid: 85acb303b7bf8294da03ddb86482e8ba
+    path: Assets/Scenes/Lobby/Lobby Screen.unity
+    guid: e8d66d9fa604b934a82f60dbfafb44e9
   - enabled: 1
     path: Assets/Scenes/Lobby/Game.unity
     guid: 5ca36628d2a7c6c4bbf772f12f420e39

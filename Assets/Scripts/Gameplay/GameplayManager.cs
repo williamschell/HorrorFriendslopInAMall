@@ -89,18 +89,23 @@ public class GameplayManager : NetworkBehaviour
         if (proofMeter >= proofToWin) EndRound(true);
     }
 
-    // HumanKnockout calls this whenever someone goes down or gets back up
+    // HumanKnockout and HumanCocoon call this whenever someone goes down, gets up, or gets cocooned or freed
     [Server]
     public void RefreshStandingHumans()
     {
         int standing = 0;
+        int cocooned = 0;
         foreach (HumanKnockout human in HumanKnockout.All)
-            if (human != null && !human.isKnockedOut) standing++;
+        {
+            if (human == null) continue;
+            if (human.IsCocooned) cocooned++;
+            else if (!human.isKnockedOut) standing++;
+        }
 
         aliveHumans = standing;
 
-        // everyone's on the floor at the same time = alien wins
-        if (roundActive && HumanKnockout.All.Count > 0 && standing == 0) EndRound(false);
+        // everyone's cocooned at the same time = alien wins
+        if (roundActive && HumanKnockout.All.Count > 0 && cocooned == HumanKnockout.All.Count) EndRound(false);
     }
 
     [Server]

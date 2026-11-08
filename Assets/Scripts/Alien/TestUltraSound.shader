@@ -26,6 +26,10 @@ Shader "Custom/Ultrasound"
         _GrainSize ("Speckle Size (pixels)", Float) = 2
         _FanAmount ("Fan Shape", Range(0, 1)) = 0.6
         _FanAngle ("Fan Half Angle", Range(10, 80)) = 42
+
+        [Header(Characters)]
+        _CharacterColor ("Character Color", Color) = (1, 0.45, 0.05, 1)
+        _CharacterBoost ("Character Scan Boost", Range(0, 3)) = 1.5
     }
 
     SubShader
@@ -51,6 +55,8 @@ Shader "Custom/Ultrasound"
             float _ScanBrightness, _ScanDistanceDim, _FrontStrength, _PulseWidth;
             float _SceneAmount, _EdgeStrength, _EdgeWidth;
             float _Grain, _GrainSize, _FanAmount, _FanAngle;
+            half4 _CharacterColor;
+            float _CharacterBoost;
 
             float WorldDistance(float2 uv)
             {
@@ -77,6 +83,12 @@ Shader "Custom/Ultrasound"
                 float front = saturate(1.0 - since * _PulseSpeed / max(_PulseWidth, 0.01)) * _FrontStrength;
                 float dim = 1.0 / (1.0 + dist * _ScanDistanceDim);
                 return (glow + front) * dim;
+            }
+
+            // AlienScanMarker draws characters in (1, 0, 0.5), see AlienScanHighlight.cs
+            float IsCharacterMarker(half3 scene)
+            {
+                return (scene.r > 0.98 && scene.g < 0.02 && abs(scene.b - 0.5) < 0.02) ? 1.0 : 0.0;
             }
 
             float Hash(float2 p)
@@ -106,18 +118,22 @@ Shader "Custom/Ultrasound"
 
                 float dist = WorldDistance(uv);
 
+                half3 scene = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb;
+                float character = IsCharacterMarker(scene);
+
                 float ambient = exp(-dist / max(_NearRadius, 0.01)) * _NearBrightness;
 
                 float age = fmod(_Time.y, _PulseInterval);
                 float scan = max(Scan(age, dist), Scan(age + _PulseInterval, dist));
                 scan *= 1.0 - smoothstep(_MaxDistance * 0.75, _MaxDistance, dist);
+                scan *= lerp(1.0, _CharacterBoost, character);
 
                 float visible = ambient + scan;
                 float v = visible;
 
 
-                half3 scene = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb;
-                float lum = dot(scene, half3(0.299, 0.587, 0.114));
+                // the marker color isn't real lighting, so characters skip the lighting leak
+                float lum = lerp(dot(scene, half3(0.299, 0.587, 0.114)), 0.5, character);
                 v *= lerp(1.0, saturate(lum * 2.0), _SceneAmount);
 
 
@@ -137,7 +153,8 @@ Shader "Custom/Ultrasound"
 
                 v *= lerp(1.0, FanMask(uv), _FanAmount);
 
-                return half4(_Tint.rgb * saturate(v), 1.0);
+                half3 tint = lerp(_Tint.rgb, _CharacterColor.rgb, character);
+                return half4(tint * saturate(v), 1.0);
             }
             ENDHLSL
         }

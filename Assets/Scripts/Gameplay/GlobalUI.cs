@@ -43,7 +43,7 @@ public class GlobalUI : MonoBehaviour
 
             if (winDetailText != null)
             {
-                string reason = gm.humansWon ? "alien GOT MF recorded" : "every human got knocked tf out";
+                string reason = gm.humansWon ? "alien GOT MF recorded" : "every human got cocooned";
                 winDetailText.text = $"{reason}\nreturning to lobby... in.... {Mathf.CeilToInt(gm.SecondsUntilLobby)}...";
             }
         }

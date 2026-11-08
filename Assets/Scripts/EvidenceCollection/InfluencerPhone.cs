@@ -142,6 +142,10 @@ public class InfluencerPhone : NetworkBehaviour
     [Command]
     private void CmdAddScore(string hitObjectName)
     {
+        // cocooned players can still look around, so don't let them farm proof from in there
+        HumanKnockout knockout = GetComponent<HumanKnockout>();
+        if (knockout != null && knockout.IsIncapacitated) return;
+
         float proofAmountToGive = 0f;
         bool isValidTargetFound = false;
 
