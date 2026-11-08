@@ -18,18 +18,20 @@ public class InfluencerPhone : NetworkBehaviour
     [Header("Phone Settings")]
     [SerializeField] public Camera playerCamera;
     
-    [SyncVar(hook = nameof(OnEquippedPhone))]
-    private bool isEquipped = false;
+    // [SyncVar(hook = nameof(OnEquippedPhone))]
+    [SyncVar] private bool isEquipped = false;
 
     [Header("Recording Settings")]
     [SerializeField] private float maxScanDistance = 30f;
     [SerializeField] private float scanInterval = 1.0f;
 
-    private bool isRecording = false;
-    private Coroutine recordingCoroutine;
+    [SyncVar] private bool isRecording = false;
+    
 
     [Header("Target Score Configurations")]
     public List<PhoneTargetConfig> targetConfigs;
+
+    private float scanTimer = 0f;
 
 
     void Update()
@@ -47,19 +49,33 @@ public class InfluencerPhone : NetworkBehaviour
         {
             CmdToggleRecording();
         }
+
+        // scanning while equipped and recording
+        if(isEquipped && isRecording)
+        {
+            scanTimer += Time.deltaTime;
+            if (scanTimer >= scanInterval)
+            {
+                scanTimer = 0f;
+                PerformTargetScan();
+            }
+        }
     }
 
     [Command]
     void CmdTogglePhone()
     {
         isEquipped = !isEquipped;
-        
-        if (!isEquipped && isRecording)
-        {
-            isRecording = false;
-        }
 
-        OnEquippedPhone(!isEquipped, isEquipped);
+        if (isEquipped)
+        {
+            Debug.Log("Phone Active! Ready to record video.");
+        }
+        else
+        {
+            isRecording = false; // Auto-stop recording if put away
+            Debug.Log("Phone put away. Recording stopped.");
+        }
     }
 
     [Command]
@@ -69,53 +85,24 @@ public class InfluencerPhone : NetworkBehaviour
         Debug.Log($"[SERVER] Phone recording state toggled: {isRecording}");
     }
 
-    void OnEquippedPhone(bool oldState, bool newState)
-    {
-        // phoneModel.SetActive(newState);
+    // void OnEquippedPhone(bool oldState, bool newState)
+    // {
+    //     // phoneModel.SetActive(newState);
 
-        if (isLocalPlayer)
-        {
-            // playerCamera.enabled = newState;
+    //     if (isLocalPlayer)
+    //     {
+    //         // playerCamera.enabled = newState;
 
-            if (newState)
-            {
-            Debug.Log("Phone Active! Ready to record video.");            }
+    //         if (newState)
+    //         {
+    //             Debug.Log("Phone Active! Ready to record video.");
+    //         }
 
-            else
-            {
-            Debug.Log("Phone put away. Recording stopped.");            }
-        }
-    }
-
-    void OnRecordingChanged(bool oldState, bool newState)
-    {
-        if (newState)
-        {
-            if (isLocalPlayer)
-            {
-                recordingCoroutine = StartCoroutine(VideoRecordingLoop());
-            }
-            Debug.Log("[CLIENT] Phone recording started! Red indicator ON.");
-        }
-        else
-        {
-            if (recordingCoroutine !=null)
-            {
-                StopCoroutine(recordingCoroutine);
-                recordingCoroutine = null;
-            }
-            Debug.Log("[CLIENT] Phone recording stopped.");
-        }
-    }
-
-    IEnumerator VideoRecordingLoop()
-    {
-        while (isRecording && isEquipped)
-        {
-            PerformTargetScan();
-            yield return new WaitForSeconds(scanInterval);
-        }
-    }
+    //         else
+    //         {
+    //         Debug.Log("Phone put away. Recording stopped.");            }
+    //     }
+    // }
 
     // Raycast Track and score system
     private void PerformTargetScan()
