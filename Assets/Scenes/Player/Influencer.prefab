@@ -2422,7 +2422,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  playerCamera: {fileID: 0}
+  playerCamera: {fileID: 3806523695985340509}
   maxScanDistance: 30
   scanInterval: 1
   targetConfigs:
