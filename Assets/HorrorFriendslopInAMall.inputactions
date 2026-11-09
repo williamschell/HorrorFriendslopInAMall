@@ -65,36 +65,6 @@
                     "interactions": "Press",
                     "initialStateCheck": false,
                     "priority": 0
-                },
-                {
-                    "name": "Aim",
-                    "type": "Button",
-                    "id": "08a439ce-ae93-4d7d-9dc4-431f7c77e65b",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "Use",
-                    "type": "Button",
-                    "id": "a59d69b1-32fb-402e-9707-6afa8d34c96a",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "EquipDevice",
-                    "type": "Button",
-                    "id": "d464ee58-1bd8-45be-8c97-07a7913fbbe6",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
                 }
             ],
             "bindings": [
@@ -348,39 +318,6 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Jump",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "208c2de8-a6bb-4e61-93ab-f3a696d7e95b",
-                    "path": "<Mouse>/rightButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Aim",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "da17af77-14bf-4402-9eef-fc140c50d911",
-                    "path": "<Mouse>/leftButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Use",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "4ee8f0e7-fac7-4a0d-8a21-abca4fc91af5",
-                    "path": "<Keyboard>/1",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "EquipDevice",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
