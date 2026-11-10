@@ -155,6 +155,7 @@ GameObject:
   - component: {fileID: -357687147673588422}
   - component: {fileID: 6819613627249636951}
   - component: {fileID: 4471920365518820117}
+  - component: {fileID: 2317533632145678568}
   m_Layer: 6
   m_Name: Dave
   m_TagString: Untagged
@@ -178,6 +179,7 @@ Transform:
   - {fileID: 1048699731112178280}
   - {fileID: 4130625799993816439}
   - {fileID: 1098194108775949580}
+  - {fileID: 4034708061208864812}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &5742945757018460418
@@ -415,6 +417,55 @@ MonoBehaviour:
   freeAimRadius: 1
   freeProgress: 0
   isCocooned: 0
+--- !u!114 &2317533632145678568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4101ebfa77d32f343a9ed7f190a18704, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DaveThrowing
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  beerBottle: {fileID: 8144248296255060192, guid: 541ed222536f18a4e8c6c63c470a9541, type: 3}
+  throwPoint: {fileID: 4034708061208864812}
+  throwForce: 7
+--- !u!1 &7211703806710702896
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4034708061208864812}
+  m_Layer: 6
+  m_Name: SpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4034708061208864812
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7211703806710702896}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.852, z: 1.002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6035628105005101035}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7422908760846893110
 GameObject:
   m_ObjectHideFlags: 0
