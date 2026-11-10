@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
+
 [System.Serializable]
 public struct TargetScoreConfig
     {
@@ -13,6 +14,7 @@ public struct TargetScoreConfig
         public float proofAmountValue;
     }
 
+[RequireComponent(typeof(HumanKnockout))]
 public class EquipCamera : NetworkBehaviour
 {
     [Header("Camera Settings")]
@@ -96,9 +98,8 @@ public class EquipCamera : NetworkBehaviour
     {
         // Shoot an invisible laser straight down the center of your screen
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
-        RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, maxScanDistance))
+        if (Physics.Raycast(ray, out RaycastHit hit, maxScanDistance))
         {
             string hitObjectName = hit.collider.gameObject.name;
             Debug.Log($"[CLIENT] Scanner hit target: {hitObjectName}");
@@ -140,7 +141,7 @@ public class EquipCamera : NetworkBehaviour
         // Find Gamplay Manager in scene hierarchy
         if (isValidTargetFound)
         {    
-            GameplayManager gameManager = Object.FindAnyObjectByType<GameplayManager>();
+            GameplayManager gameManager = FindAnyObjectByType<GameplayManager>();
 
             if (gameManager != null)
             {
