@@ -57,6 +57,11 @@ public class EquipCamera : NetworkBehaviour
                 PerformTargetScan();
             }
         }
+
+            if (isEquipped && Input.GetKeyDown(KeyCode.LeftShift))
+        {
+            CmdToggleCamera();
+        }
     }
 
     [Command]

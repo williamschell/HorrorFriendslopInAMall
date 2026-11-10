@@ -60,6 +60,11 @@ public class InfluencerPhone : NetworkBehaviour
                 PerformTargetScan();
             }
         }
+
+        if (isEquipped && Input.GetKeyDown(KeyCode.LeftShift))
+        {
+            CmdTogglePhone();
+        }
     }
 
     [Command]

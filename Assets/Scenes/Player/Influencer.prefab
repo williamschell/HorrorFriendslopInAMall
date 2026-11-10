@@ -2403,8 +2403,8 @@ MonoBehaviour:
   crouchSpeedMultiplier: 0.5
   crouchHeightPercentage: 0.05
   crouchTransitionSpeed: 10
-  crouchView: {fileID: 0}
-  CinemachineCameraTarget: {fileID: 0}
+  crouchView: {fileID: 4130625799993816439}
+  CinemachineCameraTarget: {fileID: 1748245752652160177}
   TopClamp: 90
   BottomClamp: -90
 --- !u!114 &3954511156673138957
