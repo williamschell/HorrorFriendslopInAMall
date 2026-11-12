@@ -31,6 +31,14 @@ public class InfluencerPhone : NetworkBehaviour
     [Header("Target Score Configurations")]
     public List<PhoneTargetConfig> targetConfigs;
 
+
+    // [Header("Visuals")]
+    // [SerializeField] private Renderer[] renderersToHideLocally; // arm and body renderers
+    // [SerializeField] private Renderer phoneModelRenderer; // phone mesh renderer (visible to remote players)
+    // [SerializeField] private Animator characterAnimator; 
+    // [SerializeField] private string equipBoolName = "IsHoldingPhone";
+    // [SerializeField] private GameObject phoneScreenUI;
+
     private float scanTimer = 0f;
 
 
@@ -81,6 +89,8 @@ public class InfluencerPhone : NetworkBehaviour
             isRecording = false; // Auto-stop recording if put away
             Debug.Log("Phone put away. Recording stopped.");
         }
+
+        // UpdatePhoneVisuals(isEquipped);
     }
 
     [Command]
@@ -90,26 +100,6 @@ public class InfluencerPhone : NetworkBehaviour
         Debug.Log($"[SERVER] Phone recording state toggled: {isRecording}");
     }
 
-    // void OnEquippedPhone(bool oldState, bool newState)
-    // {
-    //     // phoneModel.SetActive(newState);
-
-    //     if (isLocalPlayer)
-    //     {
-    //         // playerCamera.enabled = newState;
-
-    //         if (newState)
-    //         {
-    //             Debug.Log("Phone Active! Ready to record video.");
-    //         }
-
-    //         else
-    //         {
-    //         Debug.Log("Phone put away. Recording stopped.");            }
-    //     }
-    // }
-
-    // Raycast Track and score system
     private void PerformTargetScan()
     {
         // Shoot an invisible laser straight down the center of your screen
@@ -129,6 +119,38 @@ public class InfluencerPhone : NetworkBehaviour
             Debug.Log("[CLIENT] Phone scan missed! No target in sight."); 
         }               
     }
+
+    // private void UpdatePhoneVisuals(bool equipped)
+    // {
+    //     if (isLocalPlayer)
+    //     {
+    //         // 1. LOCAL PLAYER: Hide arms/body when holding the phone so they don't clip
+    //         foreach (var rend in renderersToHideLocally)
+    //         {
+    //             if (rend != null) rend.enabled = !equipped;
+    //         }
+    //     }
+    //     else
+    //     {
+    //         // 2. REMOTE PLAYERS: Show or hide the physical phone mesh for everyone else
+    //         if (phoneModelRenderer != null)
+    //         {
+    //             phoneModelRenderer.enabled = equipped;
+    //         }
+    //     }
+
+    //     // 3. Handle Character Animation State for everyone
+    //     if (characterAnimator != null)
+    //     {
+    //         characterAnimator.SetBool(equipBoolName, equipped);
+    //     }
+
+    //     // 4. Handle Local Phone Screen UI (if you have one)
+    //     if (isLocalPlayer && phoneScreenUI != null)
+    //     {
+    //         phoneScreenUI.SetActive(equipped);
+    //     }
+    // }
 
     // Server-side processing linked to gameplay manager
     [Command]

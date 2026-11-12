@@ -2,6 +2,7 @@ using Mirror;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror.BouncyCastle.Security;
 
 
 [System.Serializable]
@@ -17,8 +18,13 @@ public struct TargetScoreConfig
 [RequireComponent(typeof(HumanKnockout))]
 public class EquipCamera : NetworkBehaviour
 {
+    
+
     [Header("Camera Settings")]
     [SerializeField] public Camera playerCamera;
+    // [SerializeField] private GameObject polaroidUIOverlay;
+    [SerializeField] private float defaultFOV = 60f;
+    [SerializeField] private float zoomedFOV = 30f;
 
 
     [SyncVar(hook = nameof(OnEquipChanged))]
@@ -29,6 +35,18 @@ public class EquipCamera : NetworkBehaviour
     [SerializeField] public float photoCooldown = 1.0f;
     [SerializeField] private float nextPhotoTime = 1.5f;
 
+    // [Header("Local Hiding (Arms & Equipment)")]
+    // [SerializeField] private Renderer[] renderersToHideLocally; // Drag arm meshes, body meshes
+    // [SerializeField] private Renderer cameraModelRenderer;      // Drag the camera mesh renderer here (visible to remote players)
+
+    // [Header("Animation")]
+    // [SerializeField] private Animator characterAnimator; 
+    // [SerializeField] private string equipBoolName = "IsHoldingCamera";
+
+    [Header("Flash")]
+    [SerializeField] private GameObject flashEffect; //point light on camera
+    [SerializeField] private Animator flashAnimator; // flash UI animator
+
 
     [Header("Target Score Configurations")]
     [Tooltip("Target Prefab")]
@@ -37,6 +55,11 @@ public class EquipCamera : NetworkBehaviour
     void Start()
     {
         // cameraModel.SetActive(false);
+    }
+
+    private void Awake()
+    {
+        UpdateVisuals(false);
     }
 
 
@@ -57,6 +80,7 @@ public class EquipCamera : NetworkBehaviour
             {
                 nextPhotoTime = Time.time + photoCooldown;
                 PerformTargetScan();
+                CmdTriggerFlash();
             }
         }
 
@@ -64,6 +88,8 @@ public class EquipCamera : NetworkBehaviour
         {
             CmdToggleCamera();
         }
+
+
     }
 
     [Command]
@@ -91,6 +117,14 @@ public class EquipCamera : NetworkBehaviour
                 Debug.Log ("Camera away");
             }
         }
+
+        if (isLocalPlayer && playerCamera != null)
+        {
+            playerCamera.fieldOfView = newState ? zoomedFOV : defaultFOV;
+            Debug.Log(newState ? "Viewfinder Active! Ready to take a picture." : "Camera away");
+        }
+
+        UpdateVisuals(newState);
     }
 
     // Raycast Track and score system
@@ -111,6 +145,68 @@ public class EquipCamera : NetworkBehaviour
         {
             Debug.Log("[CLIENT] Scan missed! No target in sight.");
         }               
+    }
+
+    private void UpdateVisuals(bool equipped)
+    {
+        // animation visibility
+        // if (isLocalPlayer)
+        // {
+        //     // Local player perspective
+        //     foreach (var rend in renderersToHideLocally)
+        //     {
+        //         if (rend != null) rend.enabled = !equipped;
+        //     }
+        // }    
+        // else
+        // {
+        //     // other players' view
+        //     if (cameraModelRenderer != null)
+        //     {
+        //         characterAnimator.SetBool(equipBoolName, equipped);
+        //     }
+        // }
+        
+
+        // Animation and UI viewfinder Overlay visualization
+        // if (characterAnimator != null)
+        // {
+        //     characterAnimator.SetBool(equipBoolName, equipped);
+        // }
+        // if (isLocalPlayer && polaroidUIOverlay != null)
+        // {
+        //     polaroidUIOverlay.SetActive(equipped);
+        // }
+    }
+
+    [Command]
+    private void CmdTriggerFlash()
+    {
+        RpcDoFlash();
+    }
+
+    [ClientRpc]
+    private void RpcDoFlash()
+    {
+        // World flash
+        if (flashEffect != null)
+        {
+            StartCoroutine(QuickFlash());
+        } 
+
+        // UI fade
+        if (isLocalPlayer && flashAnimator != null)
+        {
+            flashAnimator.SetTrigger("Flash");
+        }
+    }
+
+    // Flash timer
+    private System.Collections.IEnumerator QuickFlash()
+    {
+        flashEffect.SetActive(true);
+        yield return new WaitForSeconds(0.1f);
+        flashEffect.SetActive(false);
     }
 
     // Server-side processing linked to gameplay manager
