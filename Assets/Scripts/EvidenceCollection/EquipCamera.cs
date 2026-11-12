@@ -18,11 +18,9 @@ public struct TargetScoreConfig
 [RequireComponent(typeof(HumanKnockout))]
 public class EquipCamera : NetworkBehaviour
 {
-    
-
     [Header("Camera Settings")]
     [SerializeField] public Camera playerCamera;
-    // [SerializeField] private GameObject polaroidUIOverlay;
+    [SerializeField] private GameObject polaroidUIOverlay;
     [SerializeField] private float defaultFOV = 60f;
     [SerializeField] private float zoomedFOV = 30f;
 
@@ -56,6 +54,17 @@ public class EquipCamera : NetworkBehaviour
     {
         // cameraModel.SetActive(false);
     }
+
+    public override void OnStartLocalPlayer()
+{
+    base.OnStartLocalPlayer();
+
+    // Ensure local UI elements start completely hidden when you spawn
+    if (polaroidUIOverlay != null)
+    {
+        polaroidUIOverlay.SetActive(false);
+    }
+}
 
     private void Awake()
     {
@@ -173,10 +182,10 @@ public class EquipCamera : NetworkBehaviour
         // {
         //     characterAnimator.SetBool(equipBoolName, equipped);
         // }
-        // if (isLocalPlayer && polaroidUIOverlay != null)
-        // {
-        //     polaroidUIOverlay.SetActive(equipped);
-        // }
+        if (isLocalPlayer && polaroidUIOverlay != null)
+        {
+            polaroidUIOverlay.SetActive(equipped);
+        }
     }
 
     [Command]
@@ -202,7 +211,7 @@ public class EquipCamera : NetworkBehaviour
     }
 
     // Flash timer
-    private System.Collections.IEnumerator QuickFlash()
+    private IEnumerator QuickFlash()
     {
         flashEffect.SetActive(true);
         yield return new WaitForSeconds(0.1f);
