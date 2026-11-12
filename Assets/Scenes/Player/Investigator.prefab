@@ -819,7 +819,8 @@ MonoBehaviour:
   photoCooldown: 1
   nextPhotoTime: 1.5
   flashEffect: {fileID: 5584627154658329420}
-  flashAnimator: {fileID: 7946598354817224268}
+  flashUI: {fileID: 9158120898125772867}
+  flashDuration: 0.1
   targetConfigs:
   - targetName: Alien
     proofAmountValue: 50
@@ -862,7 +863,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &8874762759941097802
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1028,7 +1029,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6791222117443144448
 RectTransform:
   m_ObjectHideFlags: 0

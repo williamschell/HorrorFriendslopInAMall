@@ -2,8 +2,6 @@ using Mirror;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using Mirror.BouncyCastle.Security;
-
 
 [System.Serializable]
 public struct TargetScoreConfig
@@ -43,8 +41,8 @@ public class EquipCamera : NetworkBehaviour
 
     [Header("Flash")]
     [SerializeField] private GameObject flashEffect; //point light on camera
-    [SerializeField] private Animator flashAnimator; // flash UI animator
-
+    [SerializeField] private GameObject flashUI; // flash UI 
+    [SerializeField] private float flashDuration = 0.1f; 
 
     [Header("Target Score Configurations")]
     [Tooltip("Target Prefab")]
@@ -97,8 +95,6 @@ public class EquipCamera : NetworkBehaviour
         {
             CmdToggleCamera();
         }
-
-
     }
 
     [Command]
@@ -197,25 +193,38 @@ public class EquipCamera : NetworkBehaviour
     [ClientRpc]
     private void RpcDoFlash()
     {
+        StartCoroutine(QuickFlash());
+    }
+
+    private IEnumerator QuickFlash()
+    {
         // World flash
         if (flashEffect != null)
         {
-            StartCoroutine(QuickFlash());
+            flashEffect.SetActive(true);
         } 
 
-        // UI fade
-        if (isLocalPlayer && flashAnimator != null)
+        // UI Flash on
+        if (isLocalPlayer && flashUI != null)
         {
-            flashAnimator.SetTrigger("Flash");
+            flashUI.SetActive(true);
         }
-    }
 
-    // Flash timer
-    private IEnumerator QuickFlash()
-    {
-        flashEffect.SetActive(true);
+        // flash duration
         yield return new WaitForSeconds(0.1f);
-        flashEffect.SetActive(false);
+
+        // world flash off
+        if (flashEffect != null)
+        {
+            flashEffect.SetActive(false);
+        }
+
+        // UI flash off
+        if (isLocalPlayer && flashUI != null)
+        {
+            flashUI.SetActive(false);
+        }
+
     }
 
     // Server-side processing linked to gameplay manager
