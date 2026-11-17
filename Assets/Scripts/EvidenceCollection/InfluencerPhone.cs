@@ -32,12 +32,12 @@ public class InfluencerPhone : NetworkBehaviour
     public List<PhoneTargetConfig> targetConfigs;
 
 
-    // [Header("Visuals")]
-    // [SerializeField] private Renderer[] renderersToHideLocally; // arm and body renderers
-    // [SerializeField] private Renderer phoneModelRenderer; // phone mesh renderer (visible to remote players)
-    // [SerializeField] private Animator characterAnimator; 
-    // [SerializeField] private string equipBoolName = "IsHoldingPhone";
-    // [SerializeField] private GameObject phoneScreenUI;
+    [Header("Visuals")]
+    [SerializeField] private Renderer[] renderersToHideLocally; // arm and body renderers
+    [SerializeField] private Renderer phoneModelRenderer; // phone mesh renderer (visible to remote players)
+    [SerializeField] private Animator characterAnimator; 
+    [SerializeField] private string equipBoolName = "IsHoldingPhone";
+    [SerializeField] private GameObject phoneScreenUI;
 
     private float scanTimer = 0f;
 
@@ -90,7 +90,7 @@ public class InfluencerPhone : NetworkBehaviour
             Debug.Log("Phone put away. Recording stopped.");
         }
 
-        // UpdatePhoneVisuals(isEquipped);
+        UpdatePhoneVisuals(isEquipped);
     }
 
     [Command]
@@ -120,37 +120,37 @@ public class InfluencerPhone : NetworkBehaviour
         }               
     }
 
-    // private void UpdatePhoneVisuals(bool equipped)
-    // {
-    //     if (isLocalPlayer)
-    //     {
-    //         // 1. LOCAL PLAYER: Hide arms/body when holding the phone so they don't clip
-    //         foreach (var rend in renderersToHideLocally)
-    //         {
-    //             if (rend != null) rend.enabled = !equipped;
-    //         }
-    //     }
-    //     else
-    //     {
-    //         // 2. REMOTE PLAYERS: Show or hide the physical phone mesh for everyone else
-    //         if (phoneModelRenderer != null)
-    //         {
-    //             phoneModelRenderer.enabled = equipped;
-    //         }
-    //     }
+    private void UpdatePhoneVisuals(bool equipped)
+    {
+        if (isLocalPlayer)
+        {
+            // 1. LOCAL PLAYER: Hide arms/body when holding the phone so they don't clip
+            foreach (var rend in renderersToHideLocally)
+            {
+                if (rend != null) rend.enabled = !equipped;
+            }
+        }
+        else
+        {
+            // 2. REMOTE PLAYERS: Show or hide the physical phone mesh for everyone else
+            if (phoneModelRenderer != null)
+            {
+                phoneModelRenderer.enabled = equipped;
+            }
+        }
 
-    //     // 3. Handle Character Animation State for everyone
-    //     if (characterAnimator != null)
-    //     {
-    //         characterAnimator.SetBool(equipBoolName, equipped);
-    //     }
+        // 3. Handle Character Animation State for everyone
+        if (characterAnimator != null)
+        {
+            characterAnimator.SetBool(equipBoolName, equipped);
+        }
 
-    //     // 4. Handle Local Phone Screen UI (if you have one)
-    //     if (isLocalPlayer && phoneScreenUI != null)
-    //     {
-    //         phoneScreenUI.SetActive(equipped);
-    //     }
-    // }
+        // 4. Handle Local Phone Screen UI (if you have one)
+        if (isLocalPlayer && phoneScreenUI != null)
+        {
+            phoneScreenUI.SetActive(equipped);
+        }
+    }
 
     // Server-side processing linked to gameplay manager
     [Command]

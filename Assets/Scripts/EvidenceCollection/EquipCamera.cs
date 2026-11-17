@@ -31,13 +31,13 @@ public class EquipCamera : NetworkBehaviour
     [SerializeField] public float photoCooldown = 1.0f;
     [SerializeField] private float nextPhotoTime = 1.5f;
 
-    // [Header("Local Hiding (Arms & Equipment)")]
-    // [SerializeField] private Renderer[] renderersToHideLocally; // Drag arm meshes, body meshes
-    // [SerializeField] private Renderer cameraModelRenderer;      // Drag the camera mesh renderer here (visible to remote players)
+    [Header("Local Hiding (Arms & Equipment)")]
+    [SerializeField] private Renderer[] renderersToHideLocally; // Drag arm meshes, body meshes
+    [SerializeField] private Renderer cameraModelRenderer;      // Drag the camera mesh renderer here (visible to remote players)
 
-    // [Header("Animation")]
-    // [SerializeField] private Animator characterAnimator; 
-    // [SerializeField] private string equipBoolName = "IsHoldingCamera";
+    [Header("Animation")]
+    [SerializeField] private Animator characterAnimator; 
+    [SerializeField] private string equipBoolName = "IsHoldingCamera";
 
     [Header("Flash")]
     [SerializeField] private GameObject flashEffect; //point light on camera
@@ -155,29 +155,29 @@ public class EquipCamera : NetworkBehaviour
     private void UpdateVisuals(bool equipped)
     {
         // animation visibility
-        // if (isLocalPlayer)
-        // {
-        //     // Local player perspective
-        //     foreach (var rend in renderersToHideLocally)
-        //     {
-        //         if (rend != null) rend.enabled = !equipped;
-        //     }
-        // }    
-        // else
-        // {
-        //     // other players' view
-        //     if (cameraModelRenderer != null)
-        //     {
-        //         characterAnimator.SetBool(equipBoolName, equipped);
-        //     }
-        // }
+        if (isLocalPlayer)
+        {
+            // Local player perspective
+            foreach (var rend in renderersToHideLocally)
+            {
+                if (rend != null) rend.enabled = !equipped;
+            }
+        }    
+        else
+        {
+            // other players' view
+            if (cameraModelRenderer != null)
+            {
+                characterAnimator.SetBool(equipBoolName, equipped);
+            }
+        }
         
 
         // Animation and UI viewfinder Overlay visualization
-        // if (characterAnimator != null)
-        // {
-        //     characterAnimator.SetBool(equipBoolName, equipped);
-        // }
+        if (characterAnimator != null)
+        {
+            characterAnimator.SetBool(equipBoolName, equipped);
+        }
         if (isLocalPlayer && polaroidUIOverlay != null)
         {
             polaroidUIOverlay.SetActive(equipped);
