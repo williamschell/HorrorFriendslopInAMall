@@ -9,8 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1160547208985967097}
-  - component: {fileID: 6368198752961939175}
-  - component: {fileID: 4974309853200772300}
   - component: {fileID: 3383913928486416635}
   - component: {fileID: 434927170420491072}
   - component: {fileID: -4702614610976263423}
@@ -18,6 +16,10 @@ GameObject:
   - component: {fileID: 5983743820365426373}
   - component: {fileID: 2859810462937727944}
   - component: {fileID: 1439135622544874558}
+  - component: {fileID: 4681374761810049185}
+  - component: {fileID: -606909717845341835}
+  - component: {fileID: -8976739159504752485}
+  - component: {fileID: 2174413534077739591}
   m_Layer: 0
   m_Name: SecurityGuard
   m_TagString: Untagged
@@ -43,37 +45,6 @@ Transform:
   - {fileID: 6705314941229069236}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &6368198752961939175
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3399077355593412123}
-  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
---- !u!136 &4974309853200772300
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3399077355593412123}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!143 &3383913928486416635
 CharacterController:
   m_ObjectHideFlags: 0
@@ -125,8 +96,8 @@ MonoBehaviour:
       m_Calls: []
   m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 0
-  m_DefaultControlScheme: 
-  m_DefaultActionMap: 
+  m_DefaultControlScheme: Keyboard&Mouse
+  m_DefaultActionMap: 66d20558-1761-492f-be87-8eefe0ca32a7
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 3992264008650614649}
 --- !u!114 &-4702614610976263423
@@ -163,9 +134,9 @@ MonoBehaviour:
   syncInterval: 0
   move: {x: 0, y: 0}
   look: {x: 0, y: 0}
-  jump: 0
-  sprint: 0
-  crouch: 0
+  jump: 1
+  sprint: 1
+  crouch: 1
   cursorLocked: 1
   cursorLook: 1
   analogMovement: 0
@@ -188,7 +159,7 @@ MonoBehaviour:
   SprintSpeed: 10
   RotationSpeed: 1
   SpeedChangeRate: 10
-  staminaBar: {fileID: 0}
+  staminaBar: {fileID: 2859810462937727944}
   runStaminaDrain: 1
   JumpHeight: 1.2
   Gravity: -15
@@ -199,7 +170,7 @@ MonoBehaviour:
   GroundRadius: 0.5
   GroundLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 68
   crouchSpeed: 2.5
   crouchSpeedMultiplier: 0.5
   crouchHeightPercentage: 0.5
@@ -246,6 +217,109 @@ MonoBehaviour:
   syncInterval: 0
   flashlightModel: {fileID: 0}
   flashlightSource: {fileID: 6182195995891673402}
+--- !u!95 &4681374761810049185
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3399077355593412123}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: ea4ef8ac10cfb334a8032b76a0729029, type: 3}
+  m_Controller: {fileID: 9100000, guid: d5eb48f13a32413408d53d5aa888ac2f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-606909717845341835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3399077355593412123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ff3ba0becae47b8b9381191598957c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformReliable
+  syncDirection: 1
+  syncMode: 0
+  syncInterval: 0
+  target: {fileID: 1160547208985967097}
+  syncPosition: 1
+  syncRotation: 1
+  syncScale: 0
+  onlySyncOnChange: 1
+  compressRotation: 1
+  interpolatePosition: 1
+  interpolateRotation: 1
+  interpolateScale: 1
+  coordinateSpace: 0
+  timelineOffset: 1
+  showGizmos: 0
+  showOverlay: 0
+  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  onlySyncOnChangeCorrectionMultiplier: 2
+  useFixedUpdate: 0
+  rotationSensitivity: 0.01
+  positionPrecision: 0.01
+  scalePrecision: 0.01
+--- !u!114 &-8976739159504752485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3399077355593412123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2aabf4caca2e2c4db49bc31db1591bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HumanKnockout
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  carrier: {fileID: 0}
+  isKnockedOut: 0
+  disableWhileKnockedOut: []
+  model: {fileID: 1160547208985967097}
+  animator: {fileID: 0}
+  launchForce: 300
+  launchUpForce: 80
+  playerCamera: {fileID: 0}
+  cameraDistance: 3
+  cameraHeight: 2
+  cameraSmoothing: 5
+--- !u!114 &2174413534077739591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3399077355593412123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eebe287ae04d4a0fa3bb58cca0facc29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HumanCocoon
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  cocoonModel: {fileID: 3399077355593412123}
+  freeSeconds: 6
+  freeReach: 3
+  freeAimRadius: 1
+  freeProgress: 0
+  isCocooned: 0
 --- !u!1 &6394434618122060027
 GameObject:
   m_ObjectHideFlags: 0
