@@ -55,7 +55,7 @@ public class RoleIntroScreen : MonoBehaviour
 
     // ---- shadow + static (noir look) ----
     // how much the backdrop still shows inside the shadow. 0 = pitch black shadow
-    const float ShadowLift = 0.03f;
+    const float ShadowLift = 0f;
     // the shadow is "redrawn" this many times a second, so it steps instead of moving smoothly
     const float ShadowFps = 8f;
     // how much the shadow wobbles each redraw (projector shake as a fraction of distance, and silhouette twist in degrees)
@@ -366,6 +366,11 @@ public class RoleIntroScreen : MonoBehaviour
             backdropMaterial = new Material(backdropAsset);
             backdropMaterial.EnableKeyword("_EMISSION");
             backdropMaterial.SetColor("_EmissionColor", new Color(ShadowLift, ShadowLift, ShadowLift, 1f));
+            // no sky reflections or shine on the backdrop, so where the projector doesn't reach it's truly black
+            backdropMaterial.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            backdropMaterial.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            backdropMaterial.SetFloat("_EnvironmentReflections", 0f);
+            backdropMaterial.SetFloat("_SpecularHighlights", 0f);
 
             Texture image = backdropAsset.mainTexture;
             if (image != null)
@@ -384,6 +389,12 @@ public class RoleIntroScreen : MonoBehaviour
             quadRenderer.sharedMaterial = backdropMaterial;
             quadRenderer.shadowCastingMode = ShadowCastingMode.Off;
             quadRenderer.receiveShadows = true;
+            // feed the backdrop zero ambient light (instead of the scene's sky/ambient), so the shadow is pure black
+            quadRenderer.lightProbeUsage = LightProbeUsage.CustomProvided;
+            MaterialPropertyBlock noAmbient = new MaterialPropertyBlock();
+            noAmbient.CopySHCoefficientArraysFrom(new[] { new SphericalHarmonicsL2() });
+            quadRenderer.SetPropertyBlock(noAmbient);
+            quadRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             backdrop = quad.transform;
 
             if (image != null && image.height > 0) backdropAspect = (float)image.width / image.height;
