@@ -44,6 +44,7 @@ public class Flashlight : NetworkBehaviour
     private void OnToggleStateChanged(bool oldState, bool newState)
     {
         UpdateFlashlightState(newState);
+        Debug.Log("Flashlight on");
     }
 
     private void UpdateFlashlightState(bool active)

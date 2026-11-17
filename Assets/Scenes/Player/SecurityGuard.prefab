@@ -97,7 +97,7 @@ MonoBehaviour:
   m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: Keyboard&Mouse
-  m_DefaultActionMap: 66d20558-1761-492f-be87-8eefe0ca32a7
+  m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 3992264008650614649}
 --- !u!114 &-4702614610976263423
@@ -484,8 +484,8 @@ Transform:
   m_GameObject: {fileID: 7580387773888506529}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.28907502, y: 0.88356495, z: -0.13898498}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalPosition: {x: -0.588, y: 0.949, z: 0.391}
+  m_LocalScale: {x: 0.5, y: -1.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1160547208985967097}
@@ -500,11 +500,11 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1
-  m_Range: 10
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
+  m_Color: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
+  m_Intensity: 5
+  m_Range: 30
+  m_SpotAngle: 85
+  m_InnerSpotAngle: 25
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
