@@ -738,7 +738,7 @@ MonoBehaviour:
   GroundRadius: 0.5
   GroundLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 68
   crouchSpeed: 2.5
   crouchSpeedMultiplier: 0.5
   crouchHeightPercentage: 0.5
