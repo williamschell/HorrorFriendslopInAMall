@@ -220,7 +220,7 @@ Transform:
   m_GameObject: {fileID: 1748245752652160177}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1.573, z: 0.47}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -480,9 +480,9 @@ MonoBehaviour:
   syncInterval: 0
   move: {x: 0, y: 0}
   look: {x: 0, y: 0}
-  jump: 0
-  sprint: 0
-  crouch: 0
+  jump: 1
+  sprint: 1
+  crouch: 1
   cursorLocked: 1
   cursorLook: 1
   analogMovement: 0
@@ -516,7 +516,7 @@ MonoBehaviour:
   GroundRadius: 0.5
   GroundLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
   crouchSpeed: 2.5
   crouchSpeedMultiplier: 0.5
   crouchHeightPercentage: 0.05
@@ -546,6 +546,11 @@ MonoBehaviour:
   targetConfigs:
   - targetName: Alien
     proofAmountValue: 2
+  renderersToHideLocally: []
+  phoneModelRenderer: {fileID: 0}
+  characterAnimator: {fileID: 0}
+  equipBoolName: IsHoldingPhone
+  phoneScreenUI: {fileID: 0}
 --- !u!1 &7353372054200826602
 GameObject:
   m_ObjectHideFlags: 0
