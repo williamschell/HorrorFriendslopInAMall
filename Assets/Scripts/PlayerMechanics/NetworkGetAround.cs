@@ -38,6 +38,13 @@ public class NetworkGetAround: NetworkBehaviour
         {
             playerInput.enabled = true;
         }
+
+        // dark world + faint self-glow, only on this player's own screen
+        if (!TryGetComponent(out PlayerNightGlow nightGlow))
+        {
+            nightGlow = gameObject.AddComponent<PlayerNightGlow>();
+        }
+        nightGlow.Activate();
     }
 
     public override void OnStopLocalPlayer()
