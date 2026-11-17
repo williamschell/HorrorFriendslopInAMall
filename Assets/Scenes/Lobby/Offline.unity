@@ -214,6 +214,43 @@ MonoBehaviour:
   - {fileID: 5353906685972267264, guid: 8c99b0bf9d7f48b45ab2f335a0475533, type: 3}
   - {fileID: 5895953543928037704, guid: 20a71e476f31a204a9cf100797eb87f9, type: 3}
   - {fileID: 0}
+  roleIntroSeconds: 40
+  roleIntros:
+  - roleTitle: Dave
+    nameFont: {fileID: 12800000, guid: 0f44dff4484b095489bf33313bb7a21e, type: 3}
+    teamLabel: Human
+    accentColor: {r: 0.57232696, g: 0.47292495, b: 0.32575837, a: 1}
+    objective: "You are a Human. Help you fellows record the alien for proof that you aren't crazy!\n\n\u2022 Press <b>E</b> to throw beer bottles and cause a distraction\n\u2022 Press 1 to raise your boomstick, and click to record. Record the Aliens nearby audio to prove it exists for your fans!\n\u2022 Hold F to free a fellow human from a cocoon. If all of you get stuck, you will lose!\n\u2022 Stay quiet and out of sight, if the alien finds you, he may just get you then and there!"
+    lore: Dave has been called crazy his whole life. He is NOT crazy. He KNOWS there is an alien in woodbridge mall, and he will do whatever it takes to prove it. Between his part time custody, getting kicked out of Tammys, and podcast that is going to take off anytime now, Dave does some research into the local legends. Now, he finds himself here at Woodbridge night on this day. Little does he know others have come for the same reason.
+    previewModelOverride: {fileID: 0}
+  - roleTitle: Investigator
+    nameFont: {fileID: 12800000, guid: 46410287de9d85e459327a571ae4939d, type: 3}
+    teamLabel: Human
+    accentColor: {r: 0.18221186, g: 0.36695787, b: 0.52201253, a: 1}
+    objective: "You are a Human. This is the biggest case of your life, so get some photo evidence of it.\n\n\u2022 Press 1 to raise your polaroid, and click to snap a photo. Get proof of this alien for your big break\n\u2022 Hold F to free a fellow human from a cocoon. If all of you get stuck, you will lose!\n\u2022 Stay quiet and out of sight, if the alien finds you, he may just get you then and there!"
+    lore: 'Everyone called you crazy for chasing after cryptids and fairy tales. "You''re not a real investigator" they all said. But they''re wrong Sally. You ARE a real investigator. After hearing legends of Woodbridges Night Terror at the old abandoned Woodbridge mall, you started tapping into the security guards walkie talkie. Tonight he reported another sighting of the beast. You must prove to everyone that you are legit. '
+    previewModelOverride: {fileID: 0}
+  - roleTitle: The Alien
+    nameFont: {fileID: 12800000, guid: fd2130a96b1d3884abe5af92d84a188c, type: 3}
+    teamLabel: Alien
+    accentColor: {r: 0.46540874, g: 0, b: 0.03169144, a: 1}
+    objective: "Cocoon all of the humans for a snack later before they can prove to the outside world that you are real.\n\n\u2022 <b>Left click</b> to knock a human out\n\u2022 <b>E</b> to pick them up, <b>F</b> to cocoon them on a wall or floor\n\u2022 Walk against any surface to climb onto walls and ceilings.\n\u2022 You will see through ultrasound, so pay attention to sound cues and follow players noise!\n\u2022 Cocoon all of the humans at the same time to win."
+    lore: You have been terrorizing Woodbridge for decades now. Moving in the shadows, unnoticed. . You have been here long before Woodbridge though, going back millions of years to a time when dinosaurs walked, your arrival bringing their unfortunate end. Though you rarely feast on the humans of the area, tonights circumstances might change that. You strive in the darkness. If the world to find out that you are here, or humanity were to get too curious of your existence, you would be forced to leave. Ensure they will NOT get out with any evidence of your existence.
+    previewModelOverride: {fileID: 0}
+  - roleTitle: Influencer
+    nameFont: {fileID: 12800000, guid: e045d3d193bdd63478878b42152f975c, type: 3}
+    teamLabel: Human
+    accentColor: {r: 0.99739206, g: 0.79559743, b: 1, a: 1}
+    objective: "You are a Human. Life is clicks, life is views, life is shares and life is most importantly clout. This is your chance to make it BIG.\n\n\u2022 Press 1 to raise your phone, and click to record a video. Get proof of this alien for a viral reel.\n\u2022 Hold F to free a fellow human from a cocoon. If all of you get stuck, you will lose!\n\u2022 Stay quiet and out of sight, if the alien finds you, he may just get you then and there!"
+    lore: 'You, Sarah, NEED to go viral ASAP. Like, all of your friends have at least twice your followers and you skipped college for this career path. Honestly, some may say that 300 followers is pathetic after your third gap year. This morning, you recieved an eviction notice from your parents. Life isn''t going to be easy after today, and coffee doesn''t pay for itself. You''ve lived in Woodbridge your whole life, so of course you''ve heard about the Woodbridge Night Terror. But its bullshit, and you''re no sissy. So let''s record a viral video, shall we? '
+    previewModelOverride: {fileID: 0}
+  - roleTitle: Security Guard
+    nameFont: {fileID: 12800000, guid: 36e1a796d716c3443832e17a7c84763b, type: 3}
+    teamLabel: Human
+    accentColor: {r: 0.59919566, g: 0.46908733, b: 0.84276724, a: 1}
+    objective: "You are a Human. You just work here. You've got nothing to prove, you know the Woodbridge Night Terror exists. Just protect the humans.\n\n\u2022 Press 1 to raise your flashlight for more sight\n\u2022 Press 2 to raise your taser and click to shoot at the alien. Doing so can stun it for moments.\n\u2022 Hold F to free a fellow human from a cocoon. If all of you get stuck, you will lose!\n\u2022 Stay quiet and out of sight, if the alien finds you, he may just get you then and there!"
+    lore: 'Today marks your twentieth year here at Woodbridge Mall. You and the janitor are the only two left who keep this place running. But your job isn''t to keep anything safe except for intruders. Its been nearly 12 years since Woodbridge shut down, almost everything valuable has been removed already. But one thing still remains: the Woodbridge Night Terror. You know its here, and you know it doesn''t have the kahoonas to come for you. Tonight theres an issue though. Your security alarm on your hip went off not just once, but three times. Three other humans are here, and they may not know the risk they are in. Save them, that''s what you''ve been put here to do.'
+    previewModelOverride: {fileID: 0}
 --- !u!114 &52903676
 MonoBehaviour:
   m_ObjectHideFlags: 0
