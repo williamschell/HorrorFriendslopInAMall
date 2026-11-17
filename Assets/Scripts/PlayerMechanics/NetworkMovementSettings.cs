@@ -54,7 +54,8 @@ public class NetworkMovementSettings : NetworkBehaviour
     private Vector3 cameraStandposition;
     private Vector3 cameraCrouchposition;
 
-    
+     [Header("Animation")]
+     public Animator animator;
 
     [Header("Cinemachine")]
     [Tooltip("The follow target set in the Cinemachine Virtual Camera that the camera will follow")]
@@ -291,6 +292,8 @@ public class NetworkMovementSettings : NetworkBehaviour
         }
 
         _controller.Move(inputDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+    
+        animator.SetFloat("Speed", _speed);
     }
 
     private void JumpAndGravity()
