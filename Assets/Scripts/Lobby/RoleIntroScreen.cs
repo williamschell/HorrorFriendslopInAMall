@@ -130,7 +130,12 @@ public class RoleIntroScreen : MonoBehaviour
     float nextShadowStep;
     float nextStaticStep;
 
-    public static void Show(RoleIntroEntry entry, GameObject modelSource, float seconds)
+    AudioSource music;
+    float musicVolume;
+    AudioListener backupListener;
+
+    public static void Show(RoleIntroEntry entry, GameObject modelSource, float seconds,
+                            AudioClip musicClip = null, float volume = 0.6f)
     {
         if (current != null) Destroy(current.gameObject);
 
@@ -138,6 +143,44 @@ public class RoleIntroScreen : MonoBehaviour
         DontDestroyOnLoad(root);
         current = root.AddComponent<RoleIntroScreen>();
         current.Build(entry, modelSource, seconds);
+        current.StartMusic(musicClip, volume);
+    }
+
+    // during the game scene load nobody's camera exists yet (players spawn after the intro), so there's no
+    // AudioListener and the song would go silent. use our own listener only while no other one is active
+    void KeepSomeoneListening()
+    {
+        if (backupListener == null) backupListener = gameObject.AddComponent<AudioListener>();
+        bool otherListening = false;
+        foreach (AudioListener l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            if (l != backupListener && l.isActiveAndEnabled) { otherListening = true; break; }
+        backupListener.enabled = !otherListening;
+    }
+
+    // plays on this object, which survives the scene load, so the song keeps going through loading
+    void StartMusic(AudioClip clip, float volume)
+    {
+        // fallback: any song dropped into Assets/Resources/IntroMusic
+        if (clip == null)
+        {
+            AudioClip[] found = Resources.LoadAll<AudioClip>("IntroMusic");
+            if (found.Length > 0) clip = found[0];
+        }
+        if (clip == null)
+        {
+            Debug.Log("RoleIntroScreen: no intro music set (NetworkManager > Role Intro Music, or Assets/Resources/IntroMusic)");
+            return;
+        }
+        if (volume <= 0f) volume = 0.6f;
+        Debug.Log($"RoleIntroScreen: playing intro music '{clip.name}'");
+        musicVolume = volume;
+        music = gameObject.AddComponent<AudioSource>();
+        music.clip = clip;
+        music.loop = true;
+        music.spatialBlend = 0f;
+        music.ignoreListenerPause = true;
+        music.volume = 0f;
+        music.Play();
     }
 
     void Build(RoleIntroEntry entry, GameObject modelSource, float seconds)
@@ -242,6 +285,13 @@ public class RoleIntroScreen : MonoBehaviour
         topBlock.anchoredPosition = new Vector2(-50f * (1f - slide), 0f);
         float loreSlide = 1f - Mathf.Pow(1f - Mathf.Clamp01((elapsed - 0.35f) / SlideInTime), 3f);
         bottomBlock.anchoredPosition = new Vector2(-50f * (1f - loreSlide), loreY);
+
+        // song fades in and out with the screen
+        if (music != null)
+        {
+            music.volume = musicVolume * group.alpha;
+            KeepSomeoneListening();
+        }
 
         UpdateModelTurn();
         UpdateShadowAndStatic();

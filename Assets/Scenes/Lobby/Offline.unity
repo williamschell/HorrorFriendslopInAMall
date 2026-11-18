@@ -241,6 +241,8 @@ MonoBehaviour:
       highPassCutoff: 250
   noiseNotificationIcon: {fileID: 2800000, guid: ee477babb02a466ca0378cad532b97fd, type: 3}
   roleIntroSeconds: 40
+  roleIntroMusic: {fileID: 8300000, guid: 73be15a5c9f948b38ffd35d72757b191, type: 3}
+  roleIntroMusicVolume: 0.6
   roleIntros:
   - roleTitle: Dave
     nameFont: {fileID: 12800000, guid: 0f44dff4484b095489bf33313bb7a21e, type: 3}
