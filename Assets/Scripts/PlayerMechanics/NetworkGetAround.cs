@@ -27,6 +27,17 @@ public class NetworkGetAround: NetworkBehaviour
 
     #region Mirror Network Callbacks
 
+    void Awake()
+    {
+        // every copy starts with input OFF. only our own player turns it back on (OnStartLocalPlayer).
+        // a prefab saved with PlayerInput enabled (e.g. the Influencer) would otherwise grab the keyboard + mouse
+        // on everyone else's machine, leaving the real local player with no movement input at all
+        if (TryGetComponent<PlayerInput>(out var playerInput))
+        {
+            playerInput.enabled = false;
+        }
+    }
+
 
     public override void OnStartLocalPlayer()
     {

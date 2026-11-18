@@ -13,6 +13,13 @@ public class LobbyNetworkManager : NetworkManager
     [Header("prefab for each character")]
     public GameObject[] characterPrefabs = new GameObject[5];
 
+    [Header("proximity chat (voice) - tweak live in play mode")]
+    public ProximityChatSettings proximityChat = new ProximityChatSettings();
+
+    [Header("noise alerts (alien only)")]
+    [Tooltip("icon the alien sees wherever a human makes a loud noise")]
+    public Texture2D noiseNotificationIcon;
+
     [Header("role intro (screen between lobby and gameplay)")]
     [Tooltip("how long everyone sees their role screen before spawning in. 0 = skip it")]
     public float roleIntroSeconds = 9f;
@@ -112,6 +119,13 @@ public class LobbyNetworkManager : NetworkManager
 
     bool InGameScene => SceneManager.GetActiveScene().name == gameSceneName;
 
+    public override void ServerChangeScene(string newSceneName)
+    {
+        base.ServerChangeScene(newSceneName);
+        // hosting from the main menu: hold the lobby scene back while the menu camera flies down to it
+        MenuToLobbyFlight.HoldLobbyScene();
+    }
+
     public void StartGameFromLobby()
     {
         if (!NetworkServer.active || NetworkServer.isLoadingScene || InGameScene) return;
@@ -151,6 +165,21 @@ public class LobbyNetworkManager : NetworkManager
     {
         base.OnStartClient();
         NetworkClient.RegisterHandler<RoleIntroMessage>(OnRoleIntroMessage);
+        NoiseAlerts.RegisterClientHandlers();
+        ProximityChat.StartClient();
+    }
+
+    public override void OnStopClient()
+    {
+        ProximityChat.StopClient();
+        base.OnStopClient();
+    }
+
+    public override void OnStartServer()
+    {
+        base.OnStartServer();
+        NoiseAlerts.RegisterServerHandlers();
+        ProximityChat.StartServer();
     }
 
     void OnRoleIntroMessage(RoleIntroMessage msg)

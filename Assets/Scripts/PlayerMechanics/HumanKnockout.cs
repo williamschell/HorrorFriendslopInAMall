@@ -19,8 +19,12 @@ public class HumanKnockout : NetworkBehaviour
     public Behaviour[] disableWhileKnockedOut;
 
     [Header("body")]
+    [Tooltip("the ragdoll body (has the Rigidbody bones)")]
     public Transform model;
     public Animator animator;
+    [Tooltip("other visible bodies to hide while knocked out, e.g. a separate animated body. " +
+             "leave empty to find them automatically (any animated skinned body that isn't the ragdoll)")]
+    public GameObject[] hideWhileKnockedOut;
 
     [Header("launch")]
     public float launchForce = 300f;
@@ -95,7 +99,24 @@ public class HumanKnockout : NetworkBehaviour
             boneRotations[i] = bones[i].transform.localRotation;
         }
 
+        if (hideWhileKnockedOut == null || hideWhileKnockedOut.Length == 0) hideWhileKnockedOut = FindOtherBodies();
+
         SetRagdoll(false);
+    }
+
+    // some characters (the Investigator) have a separate animated body next to the ragdoll body.
+    // that one has to be hidden while the ragdoll is showing, or other players see it standing there instead
+    GameObject[] FindOtherBodies()
+    {
+        List<GameObject> found = new List<GameObject>();
+        foreach (Animator anim in GetComponentsInChildren<Animator>(true))
+        {
+            if (anim.transform.IsChildOf(model)) continue;                              // part of the ragdoll body
+            if (model.IsChildOf(anim.transform)) continue;                              // sits above it (e.g. on the player root)
+            if (anim.GetComponentInChildren<SkinnedMeshRenderer>(true) == null) continue; // UI / effect animators
+            found.Add(anim.gameObject);
+        }
+        return found.ToArray();
     }
 
     void OnDestroy()
@@ -249,8 +270,11 @@ public class HumanKnockout : NetworkBehaviour
         // if ragdoll available, ragdoll and FLY
         if (HasRagdoll)
         {
+            // the ragdoll body has to be live on EVERY machine, not just ours: other players need to see it,
+            // and its bones are what the alien's grab aims at (and an inactive ragdoll doesn't simulate at all)
             modelWasActive = model.gameObject.activeSelf;
-            if (isLocalPlayer) model.gameObject.SetActive(true);
+            model.gameObject.SetActive(true);
+            SetOtherBodiesHidden(true);
 
             model.SetParent(null, true);
 
@@ -281,6 +305,7 @@ public class HumanKnockout : NetworkBehaviour
             model.SetSiblingIndex(modelSiblingIndex);
             model.localScale = modelScale;
             model.gameObject.SetActive(modelWasActive);
+            SetOtherBodiesHidden(false);
 
             for (int i = 0; i < bones.Length; i++)
             {
@@ -309,6 +334,28 @@ public class HumanKnockout : NetworkBehaviour
                 if (disableWhileKnockedOut[i] != null) disableWhileKnockedOut[i].enabled = wasEnabled[i];
 
         if (isLocalPlayer) Debug.Log("get up mf");
+    }
+
+    bool[] otherBodiesWereActive;
+
+    void SetOtherBodiesHidden(bool hidden)
+    {
+        if (hideWhileKnockedOut == null) return;
+        if (hidden)
+        {
+            otherBodiesWereActive = new bool[hideWhileKnockedOut.Length];
+            for (int i = 0; i < hideWhileKnockedOut.Length; i++)
+            {
+                if (hideWhileKnockedOut[i] == null) continue;
+                otherBodiesWereActive[i] = hideWhileKnockedOut[i].activeSelf;
+                hideWhileKnockedOut[i].SetActive(false);
+            }
+        }
+        else if (otherBodiesWereActive != null)
+        {
+            for (int i = 0; i < hideWhileKnockedOut.Length; i++)
+                if (hideWhileKnockedOut[i] != null) hideWhileKnockedOut[i].SetActive(otherBodiesWereActive[i]);
+        }
     }
 
     void SetRagdoll(bool limp)

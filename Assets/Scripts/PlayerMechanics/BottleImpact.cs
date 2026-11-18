@@ -62,6 +62,9 @@ public class BottleImpact : NetworkBehaviour
         // tells clients to switch to broken bottle and play sound
         RpcHandleImpact();
 
+        // the alien hears where it smashed
+        NoiseAlerts.ServerAlert(transform.position, NoiseKind.BottleSmash);
+
         // start network clean up timer
         StartCoroutine(ServerCleanUpRoutine());
     }

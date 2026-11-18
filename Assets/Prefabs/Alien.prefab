@@ -637,7 +637,7 @@ MonoBehaviour:
   walkSpeed: 10
   runSpeed: 20
   gravity: -20
-  mouseSensitivity: 0.25
+  mouseSensitivity: 0.3
   maxLookAngle: 80
   wallCheckDistance: 0.6
   groundCheckDistance: 0.25

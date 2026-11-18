@@ -157,7 +157,7 @@ MonoBehaviour:
   syncInterval: 0
   MoveSpeed: 4
   SprintSpeed: 10
-  RotationSpeed: 1
+  RotationSpeed: 5
   SpeedChangeRate: 10
   staminaBar: {fileID: 2859810462937727944}
   runStaminaDrain: 1
@@ -215,8 +215,9 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  flashlightModel: {fileID: 0}
+  flashlightModel: {fileID: 919132149155446097, guid: d61caa429088ca64ea9f871fa0a9d313, type: 3}
   flashlightSource: {fileID: 6182195995891673402}
+  modelRotation: {x: 0, y: 180, z: 0}
 --- !u!95 &4681374761810049185
 Animator:
   serializedVersion: 7
@@ -225,7 +226,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3399077355593412123}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 9000000, guid: ea4ef8ac10cfb334a8032b76a0729029, type: 3}
   m_Controller: {fileID: 9100000, guid: d5eb48f13a32413408d53d5aa888ac2f, type: 2}
   m_CullingMode: 0

@@ -1543,6 +1543,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MapIdea
       objectReference: {fileID: 0}
+    - target: {fileID: 8009987137999418058, guid: 7b31c17c13504454c9f4d97151f5cf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8583300780067893577, guid: 7b31c17c13504454c9f4d97151f5cf90, type: 3}
       propertyPath: m_Layer
       value: 6

@@ -107,7 +107,22 @@ public class NetworkMovementSettings : NetworkBehaviour
         staminaBar = GetComponent<NetworkStaminaBar>();
         _cocoon = GetComponent<HumanCocoon>();
         _input = GetComponent<NetworkGetAround>();
-        
+
+        // every copy starts with its eyes/ears OFF. only the local player turns theirs back on (OnStartLocalPlayer).
+        // without this, a prefab saved with its camera active (Influencer, SecurityGuard) renders on everyone
+        // else's screen too, and whichever camera draws last "wins", which randomly broke other players' views (e.g. the alien's)
+        foreach (Camera cam in GetComponentsInChildren<Camera>(true))
+        {
+            if (cam.targetTexture != null) continue; // render-texture cameras (photos etc) aren't a player view
+            cam.enabled = false;
+            disabledViews.Add(cam);
+        }
+        foreach (AudioListener listener in GetComponentsInChildren<AudioListener>(true))
+        {
+            listener.enabled = false;
+            disabledViews.Add(listener);
+        }
+
         // Clear inputs on clones right away
         if (!isLocalPlayer && _input != null)
         {
@@ -163,7 +178,14 @@ public class NetworkMovementSettings : NetworkBehaviour
             CinemachineCameraTarget.gameObject.SetActive(true);
             Debug.Log("camera SHOULD be on....", CinemachineCameraTarget);
         }
+
+        // this one is ours: switch the view + listener back on
+        foreach (Behaviour view in disabledViews)
+            if (view != null) view.enabled = true;
     }
+
+    // cameras / audio listeners switched off in Awake, re-enabled only for the local player
+    private readonly System.Collections.Generic.List<Behaviour> disabledViews = new System.Collections.Generic.List<Behaviour>();
 
     private void Update()
     {
@@ -250,6 +272,8 @@ public class NetworkMovementSettings : NetworkBehaviour
             {
                 targetSpeed = SprintSpeed;
                 staminaBar.CmdSetSprintingState(true); // Alert the server we are running
+                // footsteps while sprinting are loud: pings the alien every ~1.25s (throttled inside)
+                NoiseAlerts.Report(NoiseKind.Sprint);
                 Debug.Log("Movement script SUCCESSFULLY activated Sprint Speed!");
             }
             else
@@ -293,7 +317,8 @@ public class NetworkMovementSettings : NetworkBehaviour
 
         _controller.Move(inputDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
     
-        animator.SetFloat("Speed", _speed);
+        // not every character has an animator hooked up yet (Dave, Influencer, Security Guard)
+        if (animator != null) animator.SetFloat("Speed", _speed);
     }
 
     private void JumpAndGravity()
@@ -318,6 +343,9 @@ public class NetworkMovementSettings : NetworkBehaviour
                 _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
 
                 _input.jump = false; // Reset jump input to prevent continuous jumping
+
+                // the alien hears jumps
+                NoiseAlerts.Report(NoiseKind.Jump);
             }
 
             // jump timeout

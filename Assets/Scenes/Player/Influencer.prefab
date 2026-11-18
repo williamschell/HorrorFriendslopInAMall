@@ -503,7 +503,7 @@ MonoBehaviour:
   syncInterval: 0
   MoveSpeed: 4
   SprintSpeed: 10
-  RotationSpeed: 2.5
+  RotationSpeed: 5
   SpeedChangeRate: 10
   staminaBar: {fileID: 4837101113963836038}
   runStaminaDrain: 1

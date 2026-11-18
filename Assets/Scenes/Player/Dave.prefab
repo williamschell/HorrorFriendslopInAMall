@@ -328,7 +328,7 @@ MonoBehaviour:
   syncInterval: 0
   MoveSpeed: 4
   SprintSpeed: 10
-  RotationSpeed: 2.5
+  RotationSpeed: 5
   SpeedChangeRate: 10
   staminaBar: {fileID: -357687147673588422}
   runStaminaDrain: 1
@@ -347,6 +347,7 @@ MonoBehaviour:
   crouchHeightPercentage: 0.5
   crouchTransitionSpeed: 10
   crouchView: {fileID: 4130625799993816439}
+  animator: {fileID: 0}
   CinemachineCameraTarget: {fileID: 1748245752652160177}
   TopClamp: 90
   BottomClamp: -90
@@ -390,6 +391,7 @@ MonoBehaviour:
   disableWhileKnockedOut: []
   model: {fileID: 1098194108775949580}
   animator: {fileID: 0}
+  hideWhileKnockedOut: []
   launchForce: 300
   launchUpForce: 80
   playerCamera: {fileID: 4130625799993816439}
@@ -776,6 +778,10 @@ PrefabInstance:
     - target: {fileID: 4630243630758378144, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
       propertyPath: m_Layer
       value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5224694813830001383, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5433846808582859148, guid: 6e9beafc1e420d4428c7bc50c0757032, type: 3}
       propertyPath: m_Layer

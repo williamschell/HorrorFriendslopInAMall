@@ -188,6 +188,9 @@ public class EquipCamera : NetworkBehaviour
     private void CmdTriggerFlash()
     {
         RpcDoFlash();
+
+        // the shutter + flash is loud: the alien hears where the photo was taken
+        NoiseAlerts.ServerAlert(transform.position, NoiseKind.PhotoFlash);
     }
 
     [ClientRpc]
