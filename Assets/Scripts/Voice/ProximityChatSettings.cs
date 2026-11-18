@@ -25,14 +25,12 @@ public class ProximityChatSettings
     [Header("Hearing")]
     [Tooltip("closer than this you hear someone at full volume (meters)")]
     public float fullVolumeDistance = 2f;
-    [Tooltip("past this you can't hear someone at all (meters)")]
-    public float maxHearingDistance = 25f;
-    [Tooltip("Linear = steady fade out to max distance. Logarithmic = realistic, drops off fast up close")]
-    public AudioRolloffMode rolloff = AudioRolloffMode.Linear;
 
-    [Header("Voice effects (how each side SOUNDS to everyone else)")]
-    public VoiceEffects humanVoice = VoiceEffects.Human();
-    public VoiceEffects alienVoice = VoiceEffects.Alien();
+    // how far each side carries and how it SOUNDS to everyone else. edit the values in Human() / Alien() below.
+    // deliberately NOT saved in the scene: scene copies (especially Multiplayer Play Mode clones) kept
+    // holding on to old values, so changes here never reached them. code values always win now.
+    [System.NonSerialized] public VoiceEffects humanVoice = VoiceEffects.Human();
+    [System.NonSerialized] public VoiceEffects alienVoice = VoiceEffects.Alien();
 }
 
 // a distortion profile. all of these stack together
@@ -41,8 +39,16 @@ public class VoiceEffects
 {
     [Tooltip("overall loudness")]
     [Range(0f, 3f)] public float volume = 1f;
+    [Tooltip("how far this voice carries (meters). goes through walls and fades out gradually, practically silent by this distance")]
+    public float hearingDistance = 30f;
+    [Tooltip("echo around the building. 0 = none, 1 = huge. the louder they talk, the more of it you hear")]
+    [Range(0f, 1f)] public float reverb = 0f;
     [Tooltip("crunchy overdrive distortion. 0 = clean, 1 = completely blown out")]
     [Range(0f, 1f)] public float distortion = 0f;
+    [Tooltip("extra overdrive on top of the distortion: boosts the voice into hard clipping. 1 = off, 10 = wrecked")]
+    [Range(1f, 20f)] public float overdrive = 1f;
+    [Tooltip("voice pitch without changing speed. 1 = normal, 0.6 = deep and demonic, 1.5 = chipmunk")]
+    [Range(0.4f, 2f)] public float pitch = 1f;
     [Tooltip("lo-fi / robotic: lowers the bit depth and sample rate. 0 = clean, 1 = very crushed")]
     [Range(0f, 1f)] public float bitCrush = 0f;
     [Tooltip("radio static mixed in while they talk. 0 = none")]
@@ -54,11 +60,11 @@ public class VoiceEffects
 
     public static VoiceEffects Human() => new VoiceEffects
     {
-        volume = 1f, distortion = 0.12f, bitCrush = 0f, staticNoise = 0.04f, lowPassCutoff = 9000f, highPassCutoff = 120f,
+        volume = 1f, hearingDistance = 30f, reverb = 0.5f, distortion = 0.12f, bitCrush = 0f, staticNoise = 0.04f, lowPassCutoff = 9000f, highPassCutoff = 120f,
     };
 
     public static VoiceEffects Alien() => new VoiceEffects
     {
-        volume = 1.2f, distortion = 0.55f, bitCrush = 0.35f, staticNoise = 0.15f, lowPassCutoff = 5000f, highPassCutoff = 250f,
+        volume = 0.04f, hearingDistance = 40f, reverb = 0.8f, distortion = 1f, overdrive = 10f, pitch = 0.6f, bitCrush = 0.35f, staticNoise = 0.15f, lowPassCutoff = 5000f, highPassCutoff = 250f,
     };
 }

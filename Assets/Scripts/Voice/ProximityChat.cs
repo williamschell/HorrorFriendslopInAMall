@@ -239,7 +239,8 @@ public class ProximityChat : MonoBehaviour
         if (speaker.GetComponent<LobbyPlayer>() != null) return;
 
         ProximityChatSettings settings = Settings;
-        float range = (settings != null ? settings.maxHearingDistance : 25f) + RelayExtraRange;
+        VoiceEffects fx = settings == null ? null : NoiseAlerts.IsAlien(speaker) ? settings.alienVoice : settings.humanVoice;
+        float range = (fx != null ? fx.hearingDistance : 30f) + RelayExtraRange;
         float rangeSqr = range * range;
         Vector3 from = speaker.transform.position;
 

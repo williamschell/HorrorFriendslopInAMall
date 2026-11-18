@@ -62,6 +62,9 @@ public class AlienMovement : NetworkBehaviour
         rb.isKinematic = false;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         Cursor.lockState = CursorLockMode.Locked;
+
+        // talking sends out ultrasound scans (only the local alien sees them)
+        if (GetComponent<AlienUltrasound>() == null) gameObject.AddComponent<AlienUltrasound>();
     }
 
     void Update()

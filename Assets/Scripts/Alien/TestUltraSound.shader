@@ -8,9 +8,9 @@ Shader "Custom/Ultrasound"
         _NearRadius ("Radius (meters)", Float) = 4
         _NearBrightness ("Brightness", Range(0, 2)) = 1
 
+        // scans are fired by the alien talking: timing + speed come from AlienUltrasound.cs.
+        // this shader only draws the travelling scan line; what it hits is captured as dots (AlienScanDots.shader)
         [Header(Scans)]
-        _PulseInterval ("Pulse Every (seconds)", Float) = 2.5
-        _PulseSpeed ("Pulse Speed (m/s)", Float) = 25
         _MaxDistance ("Pulse Reach (meters)", Float) = 50
         _FadeTime ("Fade After Reveal (seconds)", Float) = 1.2
         _ScanBrightness ("Scan Brightness", Range(0, 2)) = 0.8
@@ -51,7 +51,9 @@ Shader "Custom/Ultrasound"
 
             half4 _Tint;
             float _NearRadius, _NearBrightness;
-            float _PulseInterval, _PulseSpeed, _MaxDistance, _FadeTime;
+            float _MaxDistance, _FadeTime;
+            // set every frame by AlienUltrasound.cs: seconds since the last scan, and how fast its line travels
+            float _AlienScanAge, _AlienScanSpeed;
             float _ScanBrightness, _ScanDistanceDim, _FrontStrength, _PulseWidth;
             float _SceneAmount, _EdgeStrength, _EdgeWidth;
             float _Grain, _GrainSize, _FanAmount, _FanAngle;
@@ -74,15 +76,16 @@ Shader "Custom/Ultrasound"
                 return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
             }
 
+            // just the line itself, live. the world it passes over is captured as dots, not lit up here
             float Scan(float age, float dist)
             {
-                float since = age - dist / _PulseSpeed;
+                float speed = max(_AlienScanSpeed, 0.1);
+                float since = age - dist / speed;
                 if (since < 0.0) return 0.0;
 
-                float glow = exp(-since / max(_FadeTime, 0.01)) * _ScanBrightness;
-                float front = saturate(1.0 - since * _PulseSpeed / max(_PulseWidth, 0.01)) * _FrontStrength;
+                float front = saturate(1.0 - since * speed / max(_PulseWidth, 0.01)) * _FrontStrength;
                 float dim = 1.0 / (1.0 + dist * _ScanDistanceDim);
-                return (glow + front) * dim;
+                return front * dim;
             }
 
             // AlienScanMarker draws characters in (1, 0, 0.5), see AlienScanHighlight.cs
@@ -123,8 +126,7 @@ Shader "Custom/Ultrasound"
 
                 float ambient = exp(-dist / max(_NearRadius, 0.01)) * _NearBrightness;
 
-                float age = fmod(_Time.y, _PulseInterval);
-                float scan = max(Scan(age, dist), Scan(age + _PulseInterval, dist));
+                float scan = Scan(_AlienScanAge, dist);
                 scan *= 1.0 - smoothstep(_MaxDistance * 0.75, _MaxDistance, dist);
                 scan *= lerp(1.0, _CharacterBoost, character);
 
