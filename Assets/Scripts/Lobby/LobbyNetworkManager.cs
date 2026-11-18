@@ -25,7 +25,6 @@ public class LobbyNetworkManager : NetworkManager
     public float roleIntroSeconds = 9f;
     [Tooltip("song that plays during the role intro / loading screen. leave empty for silence")]
     public AudioClip roleIntroMusic;
-    [Range(0f, 1f)] public float roleIntroMusicVolume = 0.6f;
     // same order as characterPrefabs: dave, investigator, alien, influencer, security guard
     public RoleIntroEntry[] roleIntros =
     {
@@ -193,7 +192,7 @@ public class LobbyNetworkManager : NetworkManager
         GameObject model = entry.previewModelOverride;
         if (model == null && msg.character < characterPrefabs.Length) model = characterPrefabs[msg.character];
 
-        RoleIntroScreen.Show(entry, model, msg.seconds, roleIntroMusic, roleIntroMusicVolume);
+        RoleIntroScreen.Show(entry, model, msg.seconds, roleIntroMusic);
     }
 
 

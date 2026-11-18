@@ -130,12 +130,14 @@ public class RoleIntroScreen : MonoBehaviour
     float nextShadowStep;
     float nextStaticStep;
 
+    // loading song volume (0-1). set here in code on purpose: a value saved in the scene kept overriding it
+    const float MusicVolume = 0.05f;
+
     AudioSource music;
-    float musicVolume;
     AudioListener backupListener;
 
     public static void Show(RoleIntroEntry entry, GameObject modelSource, float seconds,
-                            AudioClip musicClip = null, float volume = 0.6f)
+                            AudioClip musicClip = null)
     {
         if (current != null) Destroy(current.gameObject);
 
@@ -143,7 +145,7 @@ public class RoleIntroScreen : MonoBehaviour
         DontDestroyOnLoad(root);
         current = root.AddComponent<RoleIntroScreen>();
         current.Build(entry, modelSource, seconds);
-        current.StartMusic(musicClip, volume);
+        current.StartMusic(musicClip);
     }
 
     // during the game scene load nobody's camera exists yet (players spawn after the intro), so there's no
@@ -158,7 +160,7 @@ public class RoleIntroScreen : MonoBehaviour
     }
 
     // plays on this object, which survives the scene load, so the song keeps going through loading
-    void StartMusic(AudioClip clip, float volume)
+    void StartMusic(AudioClip clip)
     {
         // fallback: any song dropped into Assets/Resources/IntroMusic
         if (clip == null)
@@ -171,12 +173,10 @@ public class RoleIntroScreen : MonoBehaviour
             Debug.Log("RoleIntroScreen: no intro music set (NetworkManager > Role Intro Music, or Assets/Resources/IntroMusic)");
             return;
         }
-        if (volume <= 0f) volume = 0.6f;
-        Debug.Log($"RoleIntroScreen: playing intro music '{clip.name}'");
-        musicVolume = volume;
+        Debug.Log($"RoleIntroScreen: playing intro music '{clip.name}' at volume {MusicVolume}");
         music = gameObject.AddComponent<AudioSource>();
         music.clip = clip;
-        music.loop = true;
+        music.loop = false; // play once and let it end
         music.spatialBlend = 0f;
         music.ignoreListenerPause = true;
         music.volume = 0f;
@@ -289,7 +289,7 @@ public class RoleIntroScreen : MonoBehaviour
         // song fades in and out with the screen
         if (music != null)
         {
-            music.volume = musicVolume * group.alpha;
+            music.volume = MusicVolume * group.alpha;
             KeepSomeoneListening();
         }
 

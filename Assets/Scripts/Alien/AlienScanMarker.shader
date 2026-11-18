@@ -19,6 +19,10 @@ Shader "Hidden/AlienScanMarker"
             #pragma vertex Vert
             #pragma fragment Frag
 
+            // GPU Resident Drawer draws through BatchRendererGroup, which needs a DOTS_INSTANCING_ON variant
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct Attributes
