@@ -345,6 +345,7 @@ GameObject:
   - component: {fileID: 6004886702445279898}
   - component: {fileID: -4533430040967325492}
   - component: {fileID: 3954511156673138957}
+  - component: {fileID: 7625500643282543128}
   m_Layer: 0
   m_Name: Influencer
   m_TagString: Untagged
@@ -371,6 +372,40 @@ Transform:
   - {fileID: 623463580691937408}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7625500643282543128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ff3ba0becae47b8b9381191598957c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformReliable
+  syncDirection: 1
+  syncMode: 0
+  syncInterval: 0
+  target: {fileID: 6035628105005101035}
+  syncPosition: 1
+  syncRotation: 1
+  syncScale: 0
+  onlySyncOnChange: 1
+  compressRotation: 1
+  interpolatePosition: 1
+  interpolateRotation: 1
+  interpolateScale: 1
+  coordinateSpace: 0
+  timelineOffset: 1
+  showGizmos: 0
+  showOverlay: 0
+  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  onlySyncOnChangeCorrectionMultiplier: 2
+  useFixedUpdate: 0
+  rotationSensitivity: 0.01
+  positionPrecision: 0.01
+  scalePrecision: 0.01
 --- !u!143 &5742945757018460418
 CharacterController:
   m_ObjectHideFlags: 0
@@ -501,9 +536,9 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  MoveSpeed: 4
-  SprintSpeed: 10
-  RotationSpeed: 5
+  MoveSpeed: 8
+  SprintSpeed: 20
+  RotationSpeed: 10
   SpeedChangeRate: 10
   staminaBar: {fileID: 4837101113963836038}
   runStaminaDrain: 1
@@ -522,6 +557,7 @@ MonoBehaviour:
   crouchHeightPercentage: 0.05
   crouchTransitionSpeed: 10
   crouchView: {fileID: 4130625799993816439}
+  animator: {fileID: 0}
   CinemachineCameraTarget: {fileID: 1748245752652160177}
   TopClamp: 90
   BottomClamp: -90

@@ -155,9 +155,9 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  MoveSpeed: 4
-  SprintSpeed: 10
-  RotationSpeed: 5
+  MoveSpeed: 8
+  SprintSpeed: 20
+  RotationSpeed: 10
   SpeedChangeRate: 10
   staminaBar: {fileID: 2859810462937727944}
   runStaminaDrain: 1
@@ -217,7 +217,18 @@ MonoBehaviour:
   syncInterval: 0
   flashlightModel: {fileID: 919132149155446097, guid: d61caa429088ca64ea9f871fa0a9d313, type: 3}
   flashlightSource: {fileID: 6182195995891673402}
+  viewPoint: {fileID: 0}
+  beamColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+  beamIntensity: 80
+  beamRange: 40
+  beamAngle: 95
+  beamInnerAngle: 45
+  beamShadows: 1
+  holdPosition: {x: 0.28, y: -0.28, z: 0.45}
   modelRotation: {x: 0, y: 180, z: 0}
+  fitLength: 0.24
+  modelScale: 1
+  beamOffset: {x: 0, y: 0, z: 0.02}
 --- !u!95 &4681374761810049185
 Animator:
   serializedVersion: 7
@@ -294,6 +305,7 @@ MonoBehaviour:
   disableWhileKnockedOut: []
   model: {fileID: 1160547208985967097}
   animator: {fileID: 0}
+  hideWhileKnockedOut: []
   launchForce: 300
   launchUpForce: 80
   playerCamera: {fileID: 0}

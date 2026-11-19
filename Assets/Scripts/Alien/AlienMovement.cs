@@ -10,6 +10,14 @@ public class AlienMovement : NetworkBehaviour
     public Transform cameraRoot;
     public GameObject model;
 
+    [Header("goop form (shows while sprinting)")]
+    [Tooltip("the AlienGoop model. shown instead of the normal model while sprinting")]
+    public Transform goopModel;
+    [Tooltip("empty where the camera sits while in goop form (CameraGoop)")]
+    public Transform goopCameraPoint;
+    [Tooltip("how fast the camera slides between normal and goop height")]
+    public float goopCameraSpeed = 10f;
+
     [Header("speed")]
     public float walkSpeed = 4f;
     public float runSpeed = 8f;
@@ -31,7 +39,7 @@ public class AlienMovement : NetworkBehaviour
     [Tooltip("after letting go, seconds before it can stick to things again")]
     public float letGoCooldown = 0.5f;
     public LayerMask walkableLayers = ~0;
-
+    
     Rigidbody rb;
     CapsuleCollider capsule;
 
@@ -44,6 +52,12 @@ public class AlienMovement : NetworkBehaviour
     float airTime;
     float stickCooldown;
 
+    // synced so everyone sees the goop. set by the local alien through CmdSetGoop
+    [SyncVar(hook = nameof(OnGoopChanged))] bool goopForm;
+    Vector3 normalCameraPosition;
+    bool localGoop; // the local alien's own state (camera), so it doesn't wait on the server
+    Renderer[] bodyRenderers; // every renderer of the normal alien (not the goop, not the camera)
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -53,15 +67,23 @@ public class AlienMovement : NetworkBehaviour
         rb.useGravity = false;    
         rb.freezeRotation = true; 
 
+        if (cameraRoot != null) normalCameraPosition = cameraRoot.localPosition;
+        CollectBodyRenderers();
+        ApplyForm();
+
         Footsteps steps = GetComponent<Footsteps>();
         if (steps == null) steps = gameObject.AddComponent<Footsteps>();
         steps.isAlien = true;
     }
 
+    // anyone joining mid-sprint sees the right form straight away
+    public override void OnStartClient() => ApplyForm();
+
     public override void OnStartLocalPlayer()
     {
         if (cameraRoot != null) cameraRoot.gameObject.SetActive(true);
         if (model != null) model.SetActive(false);
+        ApplyForm();
 
         rb.isKinematic = false;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -95,7 +117,24 @@ public class AlienMovement : NetworkBehaviour
         if (keyboard.sKey.isPressed) moveInput.y -= 1f;
         if (keyboard.dKey.isPressed) moveInput.x += 1f;
         if (keyboard.aKey.isPressed) moveInput.x -= 1f;
-        running = keyboard.leftShiftKey.isPressed;
+        // no sprinting while carrying someone
+        bool carrying = IsCarrying();
+        running = keyboard.leftShiftKey.isPressed && !carrying;
+
+        // goop while sprinting and actually moving, normal form when walking / standing / carrying
+        bool wantGoop = running && moveInput.sqrMagnitude > 0.01f;
+        if (wantGoop != localGoop)
+        {
+            localGoop = wantGoop;
+            CmdSetGoop(wantGoop); // tells everyone else
+        }
+
+        // camera slides down to CameraGoop in goop form, back up otherwise
+        if (cameraRoot != null && goopCameraPoint != null)
+        {
+            Vector3 target = localGoop ? goopCameraPoint.localPosition : normalCameraPosition;
+            cameraRoot.localPosition = Vector3.Lerp(cameraRoot.localPosition, target, 1f - Mathf.Exp(-goopCameraSpeed * Time.deltaTime));
+        }
 
         if (keyboard.spaceKey.wasPressedThisFrame) letGoPressed = true;
     }
@@ -163,6 +202,49 @@ public class AlienMovement : NetworkBehaviour
         if (onSurface && upSpeed < 0f) upSpeed = -1f;
         upSpeed = Mathf.Max(upSpeed - Mathf.Abs(gravity) * dt, -50f);
         rb.linearVelocity = desired + surfaceUp * upSpeed;
+    }
+
+    [Command]
+    void CmdSetGoop(bool goop)
+    {
+        // server double-checks the carry rule
+        goopForm = goop && !IsCarrying();
+    }
+
+    void OnGoopChanged(bool oldValue, bool newValue) => ApplyForm();
+
+    // which model is visible. the local alien sees neither (first person), everyone else sees the right one
+    void ApplyForm()
+    {
+        bool showBody = !isLocalPlayer;
+        if (bodyRenderers != null)
+            foreach (Renderer r in bodyRenderers)
+                if (r != null) r.enabled = showBody && !goopForm;
+        if (goopModel != null) goopModel.gameObject.SetActive(showBody && goopForm);
+    }
+
+    // grabbed in Awake, before anyone is carried, so a held human never gets hidden with the alien
+    void CollectBodyRenderers()
+    {
+        var list = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            if (goopModel != null && r.transform.IsChildOf(goopModel)) continue;
+            if (cameraRoot != null && r.transform.IsChildOf(cameraRoot)) continue;
+            list.Add(r);
+        }
+        bodyRenderers = list.ToArray();
+    }
+
+    // true while a knocked-out human is being held by this alien (works on every client: carrier is synced)
+    public bool IsCarrying()
+    {
+        foreach (HumanCocoon human in HumanCocoon.All)
+        {
+            if (human == null || !human.TryGetComponent(out HumanKnockout knockout)) continue;
+            if (knockout.carrier != null && knockout.carrier == netIdentity) return true;
+        }
+        return false;
     }
 
     Vector3 MoveDirection(Quaternion rot, Vector3 up)
