@@ -10,7 +10,7 @@ using UnityEngine.Rendering.Universal;
 //
 // the scan is a snapshot, not a live view: rays go out in every direction the moment the scan fires, and each
 // hit becomes a dot that appears when the expanding scan line reaches it. the dot stays where the thing WAS,
-// so a human who runs off leaves a frozen orange ghost behind. the dots fade out over DotLife seconds.
+// so a human who runs off leaves a frozen red ghost behind. the dots fade out over DotLife seconds.
 //
 // local alien only (added in AlienMovement.OnStartLocalPlayer). nobody else sees any of this.
 public class AlienUltrasound : MonoBehaviour
@@ -31,7 +31,7 @@ public class AlienUltrasound : MonoBehaviour
     [Tooltip("far dots are dimmer by this much per meter")]
     public float dotDistanceDim = 0.03f;
     public Color dotTint = new Color(0.749f, 0.949f, 0.94f);
-    public Color characterColor = new Color(1f, 0.45f, 0.05f);
+    public Color characterColor = new Color(1f, 0.3f, 0.25f); // same red as the alien accent on the role intro screen
 
     // scans kept in the buffer at once. dots outlive the cooldown, so keep enough for the old ones to finish fading
     const int ScansKept = 3;
@@ -171,10 +171,24 @@ public class AlienUltrasound : MonoBehaviour
     {
         if (!characterCache.TryGetValue(col, out bool result))
         {
-            result = col.gameObject.layer == AlienScanHighlight.CharacterLayer || col.GetComponentInParent<HumanCocoon>() != null;
+            result = col.gameObject.layer == AlienScanHighlight.CharacterLayer
+                  || col.GetComponentInParent<NetworkGetAround>() != null
+                  || col.GetComponentInParent<HumanCocoon>() != null
+                  || IsRagdollBody(col.transform);
             characterCache[col] = result;
         }
         return result;
+    }
+
+    // knocked-out humans' bodies get unparented from the player while ragdolled, so check each human's model
+    static bool IsRagdollBody(Transform t)
+    {
+        foreach (HumanCocoon human in HumanCocoon.All)
+        {
+            if (human == null || !human.TryGetComponent(out HumanKnockout knockout) || knockout.model == null) continue;
+            if (t.IsChildOf(knockout.model)) return true;
+        }
+        return false;
     }
 
     void OnBeginCamera(ScriptableRenderContext context, Camera cam)

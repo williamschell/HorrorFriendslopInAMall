@@ -16,9 +16,15 @@ public class LobbyNetworkManager : NetworkManager
     [Header("proximity chat (voice) - tweak live in play mode")]
     public ProximityChatSettings proximityChat = new ProximityChatSettings();
 
+    [Header("footsteps (everyone hears everyone nearby)")]
+    public FootstepSettings footsteps = new FootstepSettings();
+
     [Header("noise alerts (alien only)")]
     [Tooltip("icon the alien sees wherever a human makes a loud noise")]
     public Texture2D noiseNotificationIcon;
+    [Tooltip("sound the alien hears coming FROM the direction of each noise")]
+    public AudioClip noiseNotificationSound;
+    [Range(0f, 1f)] public float noiseNotificationVolume = 0.8f;
 
     [Header("role intro (screen between lobby and gameplay)")]
     [Tooltip("how long everyone sees their role screen before spawning in. 0 = skip it")]

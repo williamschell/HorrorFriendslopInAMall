@@ -36,6 +36,11 @@ public class NetworkGetAround: NetworkBehaviour
         {
             playerInput.enabled = false;
         }
+
+        // every human shows up red in the alien's scan view
+        AlienScanHighlight.MarkVisuals(gameObject);
+
+        if (GetComponent<Footsteps>() == null) gameObject.AddComponent<Footsteps>();
     }
 
 

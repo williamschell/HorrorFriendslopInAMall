@@ -792,6 +792,7 @@ MonoBehaviour:
   - {fileID: 7216755421863931580}
   model: {fileID: 2180513231034814659}
   animator: {fileID: 0}
+  hideWhileKnockedOut: []
   launchForce: 300
   launchUpForce: 80
   playerCamera: {fileID: 4130625799993816439}
@@ -2581,15 +2582,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: ea4ef8ac10cfb334a8032b76a0729029, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.048865
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea4ef8ac10cfb334a8032b76a0729029, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.141765
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea4ef8ac10cfb334a8032b76a0729029, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.05204
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea4ef8ac10cfb334a8032b76a0729029, type: 3}
       propertyPath: m_LocalRotation.w

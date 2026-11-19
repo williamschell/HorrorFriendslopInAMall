@@ -57,7 +57,7 @@ public class HumanCocoon : NetworkBehaviour
         // grabbed now because the model gets unparented while ragdolled
         bodyRenderers = GetComponentsInChildren<Renderer>(true);
 
-        // shows up orange in the alien's scan view
+        // shows up red in the alien's scan view
         AlienScanHighlight.MarkVisuals(gameObject);
     }
 
@@ -285,7 +285,7 @@ public class HumanCocoon : NetworkBehaviour
         // just a visual, so it can't trap the player when they're freed or block anyone's aim
         foreach (Collider col in spawned.GetComponentsInChildren<Collider>(true)) col.enabled = false;
 
-        // the body inside is hidden, so the cocoon takes over the orange highlight
+        // the body inside is hidden, so the cocoon takes over the red highlight
         AlienScanHighlight.MarkVisuals(spawned);
         return spawned;
     }

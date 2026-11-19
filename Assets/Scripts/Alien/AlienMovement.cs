@@ -52,6 +52,10 @@ public class AlienMovement : NetworkBehaviour
         rb.isKinematic = true;
         rb.useGravity = false;    
         rb.freezeRotation = true; 
+
+        Footsteps steps = GetComponent<Footsteps>();
+        if (steps == null) steps = gameObject.AddComponent<Footsteps>();
+        steps.isAlien = true;
     }
 
     public override void OnStartLocalPlayer()

@@ -46,6 +46,7 @@ Material:
     - _ScanDistanceDim: 0.03
     - _SceneAmount: 0.3
     m_Colors:
+    - _CharacterColor: {r: 1, g: 0.3, b: 0.25, a: 1}
     - _Tint: {r: 0.7490196, g: 0.9490196, b: 0.94052243, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

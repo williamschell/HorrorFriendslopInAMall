@@ -8,7 +8,7 @@ public class PlayerNightGlow : MonoBehaviour
     [Header("Self glow (only you see this)")]
     [SerializeField] private Color glowColor = new Color(0.75f, 0.8f, 1f);   // slightly cool, like moonlit eyes adjusting
     [SerializeField, Range(0f, 3f)] private float glowIntensity = 1f;
-    [SerializeField, Range(1f, 20f)] private float glowRange = 12f;
+    [SerializeField, Range(1f, 20f)] private float glowRange = 24f;
     [SerializeField] private Vector3 glowOffset = new Vector3(0f, 0.3f, 0f); // relative to the camera
 
     [Header("World darkness (only on your screen)")]

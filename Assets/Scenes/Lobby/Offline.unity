@@ -4225,29 +4225,19 @@ MonoBehaviour:
     voiceActivationLevel: 0.015
     loudVoiceAlertLevel: 0.18
     fullVolumeDistance: 2
-    humanVoice:
-      volume: 1
-      hearingDistance: 30
-      reverb: 0.5
-      distortion: 0.12
-      overdrive: 1
-      pitch: 1
-      bitCrush: 0
-      staticNoise: 0.04
-      lowPassCutoff: 9000
-      highPassCutoff: 120
-    alienVoice:
-      volume: 0.04
-      hearingDistance: 40
-      reverb: 0.8
-      distortion: 1
-      overdrive: 10
-      pitch: 0.6
-      bitCrush: 0.35
-      staticNoise: 0.15
-      lowPassCutoff: 5000
-      highPassCutoff: 250
+  footsteps:
+    sound: {fileID: 8300000, guid: 709ad84a600383e4893ac0981ce5d787, type: 3}
+    hearingDistance: 18
+    pitchVariance: 0.08
+    alienVolume: 0.18
+    alienPitch: 0.55
+    alienStride: 3
+    humanVolume: 0.25
+    humanPitch: 1
+    humanStride: 1.8
   noiseNotificationIcon: {fileID: 2800000, guid: ee477babb02a466ca0378cad532b97fd, type: 3}
+  noiseNotificationSound: {fileID: 8300000, guid: b0fd8eacf10741545b241601381fa592, type: 3}
+  noiseNotificationVolume: 0.8
   roleIntroSeconds: 40
   roleIntroMusic: {fileID: 8300000, guid: 73be15a5c9f948b38ffd35d72757b191, type: 3}
   roleIntros:
@@ -117565,7 +117555,7 @@ Transform:
   m_GameObject: {fileID: 1734991803}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.80398333, z: 0, w: 0.59465194}
-  m_LocalPosition: {x: -8.1, y: -1.39, z: 10.55}
+  m_LocalPosition: {x: -8.1, y: 0.5, z: 10.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -28,7 +28,7 @@ Shader "Custom/Ultrasound"
         _FanAngle ("Fan Half Angle", Range(10, 80)) = 42
 
         [Header(Characters)]
-        _CharacterColor ("Character Color", Color) = (1, 0.45, 0.05, 1)
+        _CharacterColor ("Character Color", Color) = (1, 0.3, 0.25, 1)
         _CharacterBoost ("Character Scan Boost", Range(0, 3)) = 1.5
     }
 

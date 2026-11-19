@@ -31,6 +31,8 @@ public class NoiseNotificationUI : MonoBehaviour
 
     readonly List<Alert> alerts = new List<Alert>();
     Texture icon;
+    AudioClip sound;
+    float soundVolume = 0.8f;
     Camera viewCamera;
     NetworkIdentity cameraOwner;
 
@@ -62,6 +64,12 @@ public class NoiseNotificationUI : MonoBehaviour
             Debug.LogWarning("NoiseNotificationUI: no Noise Notification Icon set on the NetworkManager, using a plain dot");
             icon = Texture2D.whiteTexture;
         }
+
+        if (manager != null)
+        {
+            sound = manager.noiseNotificationSound;
+            soundVolume = manager.noiseNotificationVolume;
+        }
     }
 
     void Add(Vector3 position)
@@ -77,6 +85,34 @@ public class NoiseNotificationUI : MonoBehaviour
         rect.pivot = new Vector2(0.5f, 0.5f);
 
         alerts.Add(new Alert { position = position, shownAt = Time.unscaledTime, image = image });
+        PlaySound(position);
+    }
+
+    // plays the notification sound AT the noise, so it comes from that direction in your headphones.
+    // full 3D panning, but it doesn't fade out with distance the way normal sounds do: far-away noises are only a
+    // little quieter, so the alien always hears where something happened even across the map
+    void PlaySound(Vector3 position)
+    {
+        if (sound == null) return;
+
+        GameObject go = new GameObject("NoiseSound");
+        go.transform.position = position;
+        AudioSource source = go.AddComponent<AudioSource>();
+        source.clip = sound;
+        source.spatialBlend = 1f;            // fully 3D: left/right/behind
+        source.rolloffMode = AudioRolloffMode.Linear;
+        source.minDistance = 1000f;          // no distance fade...
+        source.maxDistance = 1001f;
+        source.dopplerLevel = 0f;
+        source.spread = 0f;
+
+        // ...we do a gentle one ourselves instead
+        AudioListener listener = FindAnyObjectByType<AudioListener>();
+        float distance = listener != null ? Vector3.Distance(listener.transform.position, position) : 0f;
+        source.volume = soundVolume * Mathf.Lerp(1f, 0.5f, Mathf.Clamp01(distance / 80f));
+
+        source.Play();
+        Destroy(go, sound.length + 0.1f);
     }
 
     void Remove(int index)

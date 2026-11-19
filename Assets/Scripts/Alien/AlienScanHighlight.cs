@@ -1,8 +1,8 @@
 using UnityEngine;
 
-// characters show up orange in the alien's ultrasound view.
+// characters show up red in the alien's ultrasound view.
 // Alien_Renderer's "Character Highlight" Render Objects feature redraws everything on CharacterLayer
-// with the AlienScanMarker shader, and the Ultrasound shader turns those pixels orange
+// with the AlienScanMarker shader, and the Ultrasound shader turns those pixels red
 public static class AlienScanHighlight
 {
     // layer 7, named "Player" in Tags and Layers. it has to match the feature's layer mask on Alien_Renderer
