@@ -138,7 +138,10 @@ public class EquipCamera : NetworkBehaviour
         // Shoot an invisible laser straight down the center of your screen
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
 
-        if (Physics.Raycast(ray, out RaycastHit hit, maxScanDistance))
+        // half the size of the box collider for the raycast, to avoid hitting the player themselves
+        Vector3 halfExtents = new Vector3(0.1f, 0.1f, 0.1f);
+        
+        if (Physics.BoxCast(ray.origin, halfExtents, ray.direction, out RaycastHit hit, playerCamera.transform.rotation, maxScanDistance))
         {
             string hitObjectName = hit.collider.gameObject.name;
             Debug.Log($"[CLIENT] Scanner hit target: {hitObjectName}");
