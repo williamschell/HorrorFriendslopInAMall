@@ -211,8 +211,10 @@ public class NetworkMovementSettings : NetworkBehaviour
     private void GroundedCheck()
     {
         // set sphere position with offset
-        Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
-        Grounded = Physics.CheckSphere(spherePosition, GroundRadius, GroundLayers, QueryTriggerInteraction.Ignore);
+        //Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
+        //Grounded = Physics.CheckSphere(spherePosition, GroundRadius, GroundLayers, QueryTriggerInteraction.Ignore);
+        Grounded = Physics.Raycast(transform.position, -Vector3.up, 0.1f);
+        Debug.Log(Grounded + ": WHETHER OR NOT IM GROUNDED RN FR");
     }
 
     private void OnDrawGizmosSelected()
