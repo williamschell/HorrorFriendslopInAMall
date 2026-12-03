@@ -437,7 +437,7 @@ MonoBehaviour:
   syncInterval: 0
   beerBottle: {fileID: 8144248296255060192, guid: 541ed222536f18a4e8c6c63c470a9541, type: 3}
   throwPoint: {fileID: 4034708061208864812}
-  throwForce: 7
+  throwForce: 14
 --- !u!114 &-6370985206992620707
 MonoBehaviour:
   m_ObjectHideFlags: 0
