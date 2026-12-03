@@ -156,6 +156,7 @@ GameObject:
   - component: {fileID: 6819613627249636951}
   - component: {fileID: 4471920365518820117}
   - component: {fileID: 2317533632145678568}
+  - component: {fileID: -6370985206992620707}
   m_Layer: 6
   m_Name: Dave
   m_TagString: Untagged
@@ -437,6 +438,28 @@ MonoBehaviour:
   beerBottle: {fileID: 8144248296255060192, guid: 541ed222536f18a4e8c6c63c470a9541, type: 3}
   throwPoint: {fileID: 4034708061208864812}
   throwForce: 7
+--- !u!114 &-6370985206992620707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8fa970b451f1c64a8784985eab48290, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioBubble
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  detectionRadius: 15
+  scanInterval: 1
+  targetConfigs:
+  - targetName: 
+    proofAmountValue: 0
+  - targetName: 
+    proofAmountValue: 0
 --- !u!1 &7211703806710702896
 GameObject:
   m_ObjectHideFlags: 0
