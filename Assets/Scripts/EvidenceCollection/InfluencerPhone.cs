@@ -19,13 +19,13 @@ public class InfluencerPhone : NetworkBehaviour
     [SerializeField] public Camera playerCamera;
     
     // [SyncVar(hook = nameof(OnEquippedPhone))]
-    [SyncVar] private bool isEquipped = false;
+    [SyncVar(hook = nameof(RefreshPhoneUI))] private bool isEquipped = false;
 
     [Header("Recording Settings")]
     [SerializeField] private float maxScanDistance = 30f;
     [SerializeField] private float scanInterval = 1.0f;
 
-    [SyncVar] private bool isRecording = false;
+    [SyncVar(hook = nameof(RefreshPhoneUI))] private bool isRecording = false;
     
 
     [Header("Target Score Configurations")]
@@ -101,6 +101,18 @@ public class InfluencerPhone : NetworkBehaviour
         Debug.Log($"[SERVER] Phone recording state toggled: {isRecording}");
     }
 
+    void RefreshPhoneUI(bool oldValue, bool newValue)
+{
+    if (!isLocalPlayer) return;
+
+    if (phoneScreenUIRecording != null)
+        phoneScreenUIRecording.SetActive(isEquipped && isRecording);
+
+    if (phoneScreenUINotRecording != null)
+        phoneScreenUINotRecording.SetActive(isEquipped && !isRecording);
+}
+
+
     private void PerformTargetScan()
     {
         // Shoot an invisible laser straight down the center of your screen
@@ -150,16 +162,6 @@ public class InfluencerPhone : NetworkBehaviour
         }
 
         // 4. Handle Local Phone Screen UI (if you have one)
-        if (isLocalPlayer && phoneScreenUINotRecording != null)
-        {
-            phoneScreenUINotRecording.SetActive(equipped && !isRecording);
-        }
-
-        if (isLocalPlayer && phoneScreenUIRecording != null)
-        {
-            phoneScreenUIRecording.SetActive(equipped && isRecording);
-            Debug.Log($"[CLIENT] Phone recording UI active: {equipped && isRecording}");
-        }
     }
 
     // Server-side processing linked to gameplay manager
