@@ -25,6 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _CharacterBoost: 1.5
     - _EdgeStrength: 2.5
     - _EdgeWidth: 1.5
     - _FadeTime: 4
@@ -36,7 +37,7 @@ Material:
     - _GrainSize: 2
     - _MaxDistance: 200
     - _NearBrightness: 1
-    - _NearRadius: 4
+    - _NearRadius: 10
     - _PulseInterval: 4
     - _PulseSpeed: 12
     - _PulseStrength: 0.8
@@ -46,7 +47,7 @@ Material:
     - _ScanDistanceDim: 0.03
     - _SceneAmount: 0.3
     m_Colors:
-    - _CharacterColor: {r: 1, g: 0.3, b: 0.25, a: 1}
-    - _Tint: {r: 0.7490196, g: 0.9490196, b: 0.94052243, a: 1}
+    - _CharacterColor: {r: 0.7056604, g: 0, b: 0.18466546, a: 1}
+    - _Tint: {r: 0.35283017, g: 0.60902965, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

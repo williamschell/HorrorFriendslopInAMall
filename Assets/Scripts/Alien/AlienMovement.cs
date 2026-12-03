@@ -19,8 +19,8 @@ public class AlienMovement : NetworkBehaviour
     public float goopCameraSpeed = 10f;
 
     [Header("speed")]
-    public float walkSpeed = 4f;
-    public float runSpeed = 8f;
+    public float walkSpeed = 2f;
+    public float runSpeed = 4f;
     public float gravity = 20f;
 
     [Header("looking")]
