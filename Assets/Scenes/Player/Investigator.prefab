@@ -799,9 +799,9 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   MoveSpeed: 8
-  SprintSpeed: 20
+  SprintSpeed: 15
   RotationSpeed: 10
-  SpeedChangeRate: 10
+  SpeedChangeRate: 100
   staminaBar: {fileID: 1606675324874899033}
   runStaminaDrain: 1
   JumpHeight: 1.2

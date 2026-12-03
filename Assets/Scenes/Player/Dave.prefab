@@ -326,10 +326,10 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  MoveSpeed: 8
-  SprintSpeed: 20
+  MoveSpeed: 5
+  SprintSpeed: 12
   RotationSpeed: 10
-  SpeedChangeRate: 10
+  SpeedChangeRate: 100
   staminaBar: {fileID: -357687147673588422}
   runStaminaDrain: 1
   JumpHeight: 1.2
@@ -342,7 +342,7 @@ MonoBehaviour:
   GroundLayers:
     serializedVersion: 2
     m_Bits: 64
-  crouchSpeed: 2.5
+  crouchSpeed: 4
   crouchSpeedMultiplier: 0.5
   crouchHeightPercentage: 0.5
   crouchTransitionSpeed: 10
