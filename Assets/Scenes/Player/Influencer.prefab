@@ -624,7 +624,7 @@ MonoBehaviour:
   scanInterval: 1
   targetConfigs:
   - targetName: Alien
-    proofAmountValue: 2
+    proofAmountValue: 5
   renderersToHideLocally: []
   phoneModelRenderer: {fileID: 0}
   characterAnimator: {fileID: 0}
