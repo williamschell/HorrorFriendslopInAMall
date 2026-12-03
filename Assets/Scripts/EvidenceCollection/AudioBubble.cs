@@ -39,6 +39,11 @@ public class AudioBubble : NetworkBehaviour
         {
             CmdToggleListening();
         }
+
+        if (isEquipped && Input.GetKeyDown(KeyCode.LeftShift))
+        {
+            CmdToggleAudioScanner();
+        }
     }
 
     [Command]
