@@ -37,7 +37,8 @@ public class InfluencerPhone : NetworkBehaviour
     [SerializeField] private Renderer phoneModelRenderer; // phone mesh renderer (visible to remote players)
     [SerializeField] private Animator characterAnimator; 
     [SerializeField] private string equipBoolName = "IsHoldingPhone";
-    [SerializeField] private GameObject phoneScreenUI;
+    [SerializeField] private GameObject phoneScreenUINotRecording;
+    [SerializeField] private GameObject phoneScreenUIRecording;
 
     private float scanTimer = 0f;
 
@@ -106,7 +107,10 @@ public class InfluencerPhone : NetworkBehaviour
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, maxScanDistance))
+        // half the size of the box collider for the raycast, to avoid hitting the player themselves
+        Vector3 halfExtents = new Vector3(0.1f, 0.1f, 0.1f);
+
+        if (Physics.BoxCast(ray.origin, halfExtents, ray.direction, out hit, playerCamera.transform.rotation, maxScanDistance))
         {
             string hitObjectName = hit.collider.gameObject.name;
             Debug.Log($"[CLIENT] Phone scanner hit target: {hitObjectName}");
@@ -146,9 +150,15 @@ public class InfluencerPhone : NetworkBehaviour
         }
 
         // 4. Handle Local Phone Screen UI (if you have one)
-        if (isLocalPlayer && phoneScreenUI != null)
+        if (isLocalPlayer && phoneScreenUINotRecording != null)
         {
-            phoneScreenUI.SetActive(equipped);
+            phoneScreenUINotRecording.SetActive(equipped && !isRecording);
+        }
+
+        if (isLocalPlayer && phoneScreenUIRecording != null)
+        {
+            phoneScreenUIRecording.SetActive(equipped && isRecording);
+            Debug.Log($"[CLIENT] Phone recording UI active: {equipped && isRecording}");
         }
     }
 
