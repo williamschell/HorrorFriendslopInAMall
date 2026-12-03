@@ -102,15 +102,15 @@ public class InfluencerPhone : NetworkBehaviour
     }
 
     void RefreshPhoneUI(bool oldValue, bool newValue)
-{
-    if (!isLocalPlayer) return;
+    {
+        if (!isLocalPlayer) return;
 
-    if (phoneScreenUIRecording != null)
-        phoneScreenUIRecording.SetActive(isEquipped && isRecording);
+        if (phoneScreenUIRecording != null)
+            phoneScreenUIRecording.SetActive(isEquipped && isRecording);
 
-    if (phoneScreenUINotRecording != null)
-        phoneScreenUINotRecording.SetActive(isEquipped && !isRecording);
-}
+        if (phoneScreenUINotRecording != null)
+            phoneScreenUINotRecording.SetActive(isEquipped && !isRecording);
+    }
 
 
     private void PerformTargetScan()
