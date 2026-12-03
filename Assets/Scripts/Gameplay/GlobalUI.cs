@@ -9,9 +9,13 @@ public class GlobalUI : MonoBehaviour
     [Tooltip("optional")] public TMP_Text humansLeftText;
 
     [Header("win screen")]
+    [Tooltip("old text win panel, kept hidden now that WinScreen replaces it")]
     public GameObject winPanel;
-    public TMP_Text winTitleText;
-    public TMP_Text winDetailText;
+    public Texture alienWinImage;
+    public Texture humansWinImage;
+    public AudioClip alienWinMusic;
+    public AudioClip humansWinMusic;
+    [Range(0f, 1f)] public float winMusicVolume = 0.5f;
 
     void Update()
     {
@@ -34,18 +38,12 @@ public class GlobalUI : MonoBehaviour
         if (humansLeftText != null)
             humansLeftText.text = $"humans standing: {gm.aliveHumans}";
 
-        if (winPanel != null) winPanel.SetActive(gm.roundOver);
+        if (winPanel != null) winPanel.SetActive(false);
 
-        if (gm.roundOver)
-        {
-            if (winTitleText != null)
-                winTitleText.text = gm.humansWon ? "HUMANS WIN RAHHH" : "ALIEN WINS meh....";
-
-            if (winDetailText != null)
-            {
-                string reason = gm.humansWon ? "alien GOT MF recorded" : "every human got cocooned";
-                winDetailText.text = $"{reason}\nreturning to lobby... in.... {Mathf.CeilToInt(gm.SecondsUntilLobby)}...";
-            }
-        }
+        if (gm.roundOver && !WinScreen.IsShowing)
+            WinScreen.Show(gm.humansWon,
+                gm.humansWon ? humansWinImage : alienWinImage,
+                gm.humansWon ? humansWinMusic : alienWinMusic,
+                winMusicVolume);
     }
 }

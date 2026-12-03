@@ -26,6 +26,10 @@ public class LobbyNetworkManager : NetworkManager
     public AudioClip noiseNotificationSound;
     [Range(0f, 1f)] public float noiseNotificationVolume = 0.8f;
 
+    [Header("lobby music (loops while in the lobby)")]
+    public AudioClip lobbyMusic;
+    [Range(0f, 1f)] public float lobbyMusicVolume = 0.5f;
+
     [Header("role intro (screen between lobby and gameplay)")]
     [Tooltip("how long everyone sees their role screen before spawning in. 0 = skip it")]
     public float roleIntroSeconds = 9f;
