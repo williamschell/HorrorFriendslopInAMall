@@ -455,11 +455,7 @@ MonoBehaviour:
   syncInterval: 0
   detectionRadius: 15
   scanInterval: 1
-  targetConfigs:
-  - targetName: 
-    proofAmountValue: 0
-  - targetName: 
-    proofAmountValue: 0
+  proofPerScan: 3
 --- !u!1 &7211703806710702896
 GameObject:
   m_ObjectHideFlags: 0

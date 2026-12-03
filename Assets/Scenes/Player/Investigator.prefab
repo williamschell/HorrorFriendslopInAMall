@@ -905,7 +905,7 @@ MonoBehaviour:
   flashDuration: 0.4
   targetConfigs:
   - targetName: Alien
-    proofAmountValue: 50
+    proofAmountValue: 7
 --- !u!114 &4471920365518820117
 MonoBehaviour:
   m_ObjectHideFlags: 0
