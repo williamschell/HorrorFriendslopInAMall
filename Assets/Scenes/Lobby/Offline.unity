@@ -108891,8 +108891,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MirrorBasics.AutoHostClient
   statusText: {fileID: 576523384}
-  triggerLocalHost: 1
-  triggerLocalJoin: 1
+  triggerLocalHost: 0
+  triggerLocalJoin: 0
 --- !u!4 &1596637273
 Transform:
   m_ObjectHideFlags: 0
