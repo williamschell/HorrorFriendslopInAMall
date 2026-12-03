@@ -405,7 +405,7 @@ MonoBehaviour:
   alienSpawnPoints:
   - {fileID: 698064537}
   proofToWin: 100
-  secondsBeforeLobby: 6
+  secondsBeforeLobby: 0
   roundActive: 0
   roundOver: 0
   humansWon: 0
@@ -3694,8 +3694,11 @@ MonoBehaviour:
   timerText: {fileID: 1424111678}
   humansLeftText: {fileID: 1286354892}
   winPanel: {fileID: 105987856}
-  winTitleText: {fileID: 1998862715}
-  winDetailText: {fileID: 1615790889}
+  alienWinImage: {fileID: 2800000, guid: 2efe765e913c8334bad2e8c0a8407523, type: 3}
+  humansWinImage: {fileID: 2800000, guid: d8402ea39ce77d747bb3c37444bf175c, type: 3}
+  alienWinMusic: {fileID: 8300000, guid: e81ce3394b6f10141a2dcd2cc06b8af3, type: 3}
+  humansWinMusic: {fileID: 8300000, guid: 9f42db617d11d25468537d9d4b01d7bf, type: 3}
+  winMusicVolume: 0.5
 --- !u!114 &506440986
 MonoBehaviour:
   m_ObjectHideFlags: 0

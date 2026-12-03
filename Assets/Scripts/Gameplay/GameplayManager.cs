@@ -12,7 +12,7 @@ public class GameplayManager : NetworkBehaviour
 
     [Header("rules")]
     [SerializeField] public float proofToWin = 0f;
-    [Tooltip("how long the win screen shows before everyone goes back to the lobby")]
+    [Tooltip("how long the win screen shows before everyone goes back to the lobby. 0 = stays until someone presses space")]
     public float secondsBeforeLobby = 6f;
 
     [Header("round state")]
@@ -135,8 +135,23 @@ public class GameplayManager : NetworkBehaviour
     void Update()
     {
         // SEND EVERYONE BACK AFTER WIN SCREEN WOO!!!
-        if (!isServer || !roundOver || returningToLobby) return;
+        if (!isServer || !roundOver || secondsBeforeLobby <= 0f) return;
         if (NetworkTime.time < lobbyReturnTime) return;
+
+        SendEveryoneToLobby();
+    }
+
+    // any player pressing space on the win screen sends everyone back
+    [Command(requiresAuthority = false)]
+    public void CmdReturnToLobby()
+    {
+        if (roundOver) SendEveryoneToLobby();
+    }
+
+    [Server]
+    void SendEveryoneToLobby()
+    {
+        if (returningToLobby) return;
 
         returningToLobby = true;
         LobbyNetworkManager manager = NetworkManager.singleton as LobbyNetworkManager;
