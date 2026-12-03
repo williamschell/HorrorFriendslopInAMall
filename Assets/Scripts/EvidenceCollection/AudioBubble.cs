@@ -1,56 +1,43 @@
-using System.Collections.Generic;
 using UnityEngine;
 using Mirror;
 
-[System.Serializable]
-public struct AudioBubbleConfig
-{
-    [Tooltip("Target object or sound source identifier")]
-    public string targetName;
-
-    [Tooltip("Value of object per scan tick while listening")]
-    public float proofAmountValue;
-}
-
+// Dave's audio recorder: while it's out and listening, any alien within range counts as recorded proof
 public class AudioBubble : NetworkBehaviour
 {
-   [Header("Settings")]
+    [Header("Settings")]
     [SerializeField] private float detectionRadius = 15f;
     [SerializeField] private float scanInterval = 1.0f;
 
-    [Header("Audio Score Configurations")]
-    [SerializeField] private List<AudioBubbleConfig> targetConfigs;
+    [Tooltip("proof added each scan tick while an alien is in range")]
+    [SerializeField] private float proofPerScan = 1f;
 
     [SyncVar] private bool isEquipped = false;
     [SyncVar] private bool isListening = false;
 
     private float scanTimer = 0f;
+    private HumanKnockout knockout;
+
+    void Awake()
+    {
+        knockout = GetComponent<HumanKnockout>();
+    }
 
     void Update()
     {
-        if(!isLocalPlayer) return;
+        if (isLocalPlayer) LocalInput();
+        if (isServer) ServerScan();
+    }
 
+    void LocalInput()
+    {
         if (Input.GetKeyDown(KeyCode.Alpha1))
         {
             CmdToggleAudioScanner();
-            Debug.Log("Audio scanner toggle");
         }
 
-        // Click Left Mouse Button to record (ONLY if equipped and off cooldown)
         if (isEquipped && Input.GetMouseButtonDown(0))
         {
             CmdToggleListening();
-        }
-
-        // scanning while equipped and listening
-        if(isEquipped && isListening)
-        {
-            scanTimer += Time.deltaTime;
-            if (scanTimer >= scanInterval)
-            {
-                scanTimer = 0f;
-                PerformProximityAudioScan();
-            }
         }
     }
 
@@ -58,97 +45,52 @@ public class AudioBubble : NetworkBehaviour
     void CmdToggleAudioScanner()
     {
         isEquipped = !isEquipped;
-        if (!isEquipped)
-        {
-            isListening = false; // Auto-stop listening if put away
-            Debug.Log("[SERVER] Audio scanner put away. Listening stopped.");
-        }
-        else
-        {
-            Debug.Log("[SERVER] Audio scanner active! Ready to listen.");
-        }
+        if (!isEquipped) isListening = false; // auto-stop listening if put away
+        Debug.Log(isEquipped ? "[SERVER] Audio scanner out." : "[SERVER] Audio scanner put away.");
     }
 
     [Command]
     void CmdToggleListening()
     {
         isListening = !isListening;
-        scanTimer = 0f; // Reset scan timer when toggling listening
+        scanTimer = 0f;
+        Debug.Log(isListening ? "[SERVER] Audio scanner listening." : "[SERVER] Audio scanner stopped.");
+    }
 
-        if (isListening)
+    // the server does the range check itself, so clients can't fake proof
+    [Server]
+    void ServerScan()
+    {
+        if (!isEquipped || !isListening) return;
+        if (knockout != null && knockout.IsIncapacitated) return;
+
+        scanTimer += Time.deltaTime;
+        if (scanTimer < scanInterval) return;
+        scanTimer = 0f;
+
+        if (!AlienInRange()) return;
+
+        GameplayManager gm = GameplayManager.Instance;
+        if (gm != null)
         {
-            Debug.Log("[SERVER] Audio scanner listening started!");
-        }
-        else
-        {
-            Debug.Log("[SERVER] Audio scanner listening stopped.");    
+            gm.AddProof(proofPerScan);
+            Debug.Log($"[SERVER] Audio bubble picked up the alien. +{proofPerScan} proof");
         }
     }
 
-    void PerformProximityAudioScan()
+    bool AlienInRange()
     {
-        Collider[]hits = Physics.OverlapSphere(transform.position, detectionRadius);
-        bool foundActiveAudio = false;
-
-        foreach (var hit in hits)
+        float rangeSqr = detectionRadius * detectionRadius;
+        foreach (Alien alien in FindObjectsByType<Alien>(FindObjectsSortMode.None))
         {
-            AudioSource audioSource = hit.GetComponentInChildren<AudioSource>();
-
-            if (audioSource != null && audioSource.isPlaying)
-            {
-                string hitName = hit.gameObject.name;
-                Debug.Log($"[CLIENT] Detected active audio source: '{hitName}'. Sending to server for validation.");
-
-                // pass the string name up to the server authority method
-                CmdAddScore(hitName);
-
-                foundActiveAudio = true; 
-            }
+            if ((alien.transform.position - transform.position).sqrMagnitude <= rangeSqr) return true;
         }
-
-        if (!foundActiveAudio)
-        {
-            Debug.Log("[CLIENT] Audio scan: No active audio sources in range.");
-        }
+        return false;
     }
 
-    [Command]
-    private void CmdAddScore(string hitObjectName)
+    void OnDrawGizmosSelected()
     {
-        float proofAmountToGive = 0f;
-        bool isValidTargetFound = false;
-
-        // Loop through inspector-created list to check for a matching target name on the server
-        foreach (var config in targetConfigs)
-        {
-            if (config.targetName != null)
-            {
-                if (hitObjectName.Contains(config.targetName))
-                {
-                    proofAmountToGive = config.proofAmountValue;
-                    isValidTargetFound = true;
-                    break; // Exit loop at end of match
-                }
-            }
-        }
-
-        if (isValidTargetFound)
-        {    
-            GameplayManager gameManager = Object.FindAnyObjectByType<GameplayManager>();
-
-            if (gameManager != null)
-            {
-                gameManager.AddProof(proofAmountToGive);
-                Debug.Log($"[SERVER] Valid target matched: '{hitObjectName}'. Added {proofAmountToGive} proof!");
-            }
-            else
-            {
-                Debug.LogError("[SERVER] Could not find GameplayManager script in the scene! Ensure it is attached to an object.");
-            }
-        }
-        else
-        {
-            Debug.Log($"[SERVER] Audio target name '{hitObjectName}' did not match any config entries. 0 points awarded.");
-        }
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(transform.position, detectionRadius);
     }
 }

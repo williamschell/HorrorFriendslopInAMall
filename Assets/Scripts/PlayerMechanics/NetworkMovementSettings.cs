@@ -187,18 +187,50 @@ public class NetworkMovementSettings : NetworkBehaviour
     // cameras / audio listeners switched off in Awake, re-enabled only for the local player
     private readonly System.Collections.Generic.List<Behaviour> disabledViews = new System.Collections.Generic.List<Behaviour>();
 
+    // remote copies don't run Move(), so they work out their animation speed from how far the synced transform moved
+    private Vector3 _lastRemotePosition;
+    private bool _hasRemotePosition;
+    private float _remoteSpeed;
+
     private void Update()
     {
-        if (!isLocalPlayer) return;
+        if (!isLocalPlayer)
+        {
+            UpdateRemoteAnimation();
+            return;
+        }
 
         // cocooned: LateUpdate still lets you look around, but no moving
-        if (_cocoon != null && _cocoon.isCocooned) return;
+        if (_cocoon != null && _cocoon.isCocooned)
+        {
+            if (animator != null) animator.SetFloat("Speed", 0f);
+            return;
+        }
         
         GroundedCheck();
         Crouch();
         JumpAndGravity();
         Move();
         
+    }
+
+    private void UpdateRemoteAnimation()
+    {
+        if (animator == null) return;
+
+        Vector3 position = transform.position;
+        if (_hasRemotePosition && Time.deltaTime > 0f)
+        {
+            Vector3 delta = position - _lastRemotePosition;
+            delta.y = 0f;
+            float measured = delta.magnitude / Time.deltaTime;
+            // network updates arrive in steps, so smooth it out or the legs stutter between idle and walk
+            _remoteSpeed = Mathf.Lerp(_remoteSpeed, measured, Time.deltaTime * SpeedChangeRate);
+        }
+        _lastRemotePosition = position;
+        _hasRemotePosition = true;
+
+        animator.SetFloat("Speed", _remoteSpeed);
     }
 
     private void LateUpdate()
