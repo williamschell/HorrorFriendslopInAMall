@@ -312,8 +312,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 0.0017395, y: 0.0028458}
+  m_SizeDelta: {x: 2939.7, y: 1254}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4273306475737412286
 CanvasRenderer:
@@ -799,9 +799,9 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   MoveSpeed: 8
-  SprintSpeed: 20
+  SprintSpeed: 15
   RotationSpeed: 10
-  SpeedChangeRate: 10
+  SpeedChangeRate: 100
   staminaBar: {fileID: 1606675324874899033}
   runStaminaDrain: 1
   JumpHeight: 1.2
@@ -905,7 +905,7 @@ MonoBehaviour:
   flashDuration: 0.4
   targetConfigs:
   - targetName: Alien
-    proofAmountValue: 50
+    proofAmountValue: 7
 --- !u!114 &4471920365518820117
 MonoBehaviour:
   m_ObjectHideFlags: 0

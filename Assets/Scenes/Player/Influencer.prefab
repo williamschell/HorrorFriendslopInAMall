@@ -78,7 +78,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 800, y: 600}
@@ -356,17 +356,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4827470806896162772}
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 545846518287757019}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 997.51, y: 425.5}
+  m_AnchoredPosition: {x: 0.001503, y: 0.00072861}
+  m_SizeDelta: {x: 800, y: 341.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4266087608994399030
 CanvasRenderer:
@@ -580,9 +580,9 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   MoveSpeed: 8
-  SprintSpeed: 20
+  SprintSpeed: 12
   RotationSpeed: 10
-  SpeedChangeRate: 10
+  SpeedChangeRate: 100
   staminaBar: {fileID: 4837101113963836038}
   runStaminaDrain: 1
   JumpHeight: 1.2
@@ -624,7 +624,7 @@ MonoBehaviour:
   scanInterval: 1
   targetConfigs:
   - targetName: Alien
-    proofAmountValue: 2
+    proofAmountValue: 5
   renderersToHideLocally: []
   phoneModelRenderer: {fileID: 0}
   characterAnimator: {fileID: 0}
@@ -796,17 +796,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9011352471262735491}
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 545846518287757019}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 997.51, y: 425.5}
+  m_AnchoredPosition: {x: 0.001503, y: 0.0018539}
+  m_SizeDelta: {x: 800, y: 341.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6669572258877225863
 CanvasRenderer:

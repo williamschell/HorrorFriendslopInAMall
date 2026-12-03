@@ -156,9 +156,9 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   MoveSpeed: 8
-  SprintSpeed: 20
+  SprintSpeed: 14
   RotationSpeed: 10
-  SpeedChangeRate: 10
+  SpeedChangeRate: 100
   staminaBar: {fileID: 2859810462937727944}
   runStaminaDrain: 1
   JumpHeight: 1.2
@@ -303,12 +303,12 @@ MonoBehaviour:
   carrier: {fileID: 0}
   isKnockedOut: 0
   disableWhileKnockedOut: []
-  model: {fileID: 1160547208985967097}
+  model: {fileID: 4536689628179302342}
   animator: {fileID: 0}
   hideWhileKnockedOut: []
   launchForce: 300
   launchUpForce: 80
-  playerCamera: {fileID: 0}
+  playerCamera: {fileID: 7961578838694924356}
   cameraDistance: 3
   cameraHeight: 2
   cameraSmoothing: 5
