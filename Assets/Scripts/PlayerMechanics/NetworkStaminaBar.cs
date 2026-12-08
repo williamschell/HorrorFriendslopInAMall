@@ -22,13 +22,6 @@ public class NetworkStaminaBar : NetworkBehaviour
     [SyncVar] 
     private bool isSprintingServerState;
 
-    private NetworkGetAround _input;
-
-    void Awake()
-    {
-        _input = GetComponent<NetworkGetAround>();
-    }
-
     public override void OnStartServer()
     {
         base.OnStartServer();
@@ -68,15 +61,14 @@ public class NetworkStaminaBar : NetworkBehaviour
     [Server]
     private void CalculateStaminaOnServer()
     {
-        if (isSprintingServerState/* && currentStamina > minStamina*/)
+        if (isSprintingServerState)
         {
             currentStamina -= runStaminaDrain * Time.deltaTime;
+            if (currentStamina <= minStamina)
+                isSprintingServerState = false;
         }
-        
-        if (_input.sprint == false)
+        else
         {
-            // Recharges if not holding sprint OR if stamina fully hit zero (exhausted)
-            isSprintingServerState = false; 
             currentStamina += rechargeRate * Time.deltaTime;
         }
 

@@ -40,7 +40,7 @@ public class DaveThrowing : NetworkBehaviour
         if (spawnOBJ.TryGetComponent(out Rigidbody rb))
         {
             // Combine forward direction with an upward vector
-            Vector3 tossDirection = (spawnRot * Vector3.forward + Vector3.up * 0.6f).normalized;
+            Vector3 tossDirection = (spawnRot * Vector3.forward + Vector3.up * 0.25f).normalized;
 
             // 2. Apply impulse force 
             rb.AddForce(tossDirection * throwForce, ForceMode.Impulse);

@@ -86,6 +86,7 @@ public class NetworkMovementSettings : NetworkBehaviour
     private NetworkGetAround _input;
     private HumanCocoon _cocoon;
     private GameObject _mainCamera;
+    private bool _localPlayerInitialized;
 
     private const float _threshold = 0.01f;
 
@@ -94,7 +95,7 @@ public class NetworkMovementSettings : NetworkBehaviour
         get
         {
             #if ENABLE_INPUT_SYSTEM
-            return _playerInput.currentControlScheme == "KeyboardMouse";
+            return _playerInput != null && _playerInput.currentControlScheme == "KeyboardMouse";
             #else
             return false;
             #endif
@@ -137,23 +138,29 @@ public class NetworkMovementSettings : NetworkBehaviour
         _controller = GetComponent<CharacterController>();
         _input = GetComponent<NetworkGetAround>();
        
-       if (!isLocalPlayer) return;
-    if (_controller != null && _controller.height > 0.1f)
-    {
-        standHeight = _controller.height;
+        if (isLocalPlayer) InitializeLocalPlayer();
     }
-    else
+
+    void InitializeLocalPlayer()
     {
-        standHeight = 2.0f; // Standard Unity character controller height
-    }
+        if (_localPlayerInitialized) return;
+        _localPlayerInitialized = true;
+
+        if (_controller != null && _controller.height > 0.1f)
+        {
+            standHeight = _controller.height;
+        }
+        else
+        {
+            standHeight = 2.0f; // Standard Unity character controller height
+        }
         targetHeight = standHeight;
 
-    #if ENABLE_INPUT_SYSTEM
-        Debug.Log("assigning player input reference");
+#if ENABLE_INPUT_SYSTEM
         _playerInput = GetComponent<PlayerInput>();
-    #else
+#else
         Debug.LogError("Starter Assets package is missing dependencies. Please use Tools/Starter Assets/Reinstall Dependencies to fix it");
-    #endif
+#endif
 
         //reset timeouts are on
         _jumpTimeoutDelta = JumpTimeout;
@@ -174,9 +181,10 @@ public class NetworkMovementSettings : NetworkBehaviour
 
     public override void OnStartLocalPlayer()
     {
+        InitializeLocalPlayer();
+
         if (CinemachineCameraTarget != null) {
             CinemachineCameraTarget.gameObject.SetActive(true);
-            Debug.Log("camera SHOULD be on....", CinemachineCameraTarget);
         }
 
         // this one is ours: switch the view + listener back on
@@ -242,11 +250,7 @@ public class NetworkMovementSettings : NetworkBehaviour
 
     private void GroundedCheck()
     {
-        // set sphere position with offset
-        //Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
-        //Grounded = Physics.CheckSphere(spherePosition, GroundRadius, GroundLayers, QueryTriggerInteraction.Ignore);
-        Grounded = Physics.Raycast(transform.position, -Vector3.up, 0.1f);
-        Debug.Log(Grounded + ": WHETHER OR NOT IM GROUNDED RN FR");
+        Grounded = _controller.isGrounded;
     }
 
     private void OnDrawGizmosSelected()
@@ -308,13 +312,11 @@ public class NetworkMovementSettings : NetworkBehaviour
                 staminaBar.CmdSetSprintingState(true); // Alert the server we are running
                 // footsteps while sprinting are loud: pings the alien every ~1.25s (throttled inside)
                 NoiseAlerts.Report(NoiseKind.Sprint);
-                Debug.Log("Movement script SUCCESSFULLY activated Sprint Speed!");
             }
             else
             {
                 // targetSpeed = MoveSpeed;
                 staminaBar.CmdSetSprintingState(false); // Stop running out of stamina
-                Debug.Log("Sprint failed: Not enough stamina.");
             }
         }
         else
@@ -357,10 +359,8 @@ public class NetworkMovementSettings : NetworkBehaviour
 
     private void JumpAndGravity()
     {
-        Debug.Log("Movement settings jump and gravity called... grounded: " + Grounded);  
         if (Grounded)
         {
-            Debug.Log("Movement settings grounded is true");  
             // reset fall timeout timer
             _fallTimeDelta = FallTimeout;
 
@@ -373,7 +373,7 @@ public class NetworkMovementSettings : NetworkBehaviour
             // jump
             if (_input.jump && _jumpTimeoutDelta <=0.0f)
             {
-                Debug.Log("Movement settings jump is true");             // square root of H * -2 * G = how much velocity needed to reach desired height
+                // square root of H * -2 * G = how much velocity needed to reach desired height
                 _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
 
                 _input.jump = false; // Reset jump input to prevent continuous jumping
@@ -400,7 +400,6 @@ public class NetworkMovementSettings : NetworkBehaviour
             }
 
             // if not grounded don't jump
-            Debug.Log("Can't jump");
             _input.jump = false;
         }
 

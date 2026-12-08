@@ -423,6 +423,8 @@ GameObject:
   - component: {fileID: -4533430040967325492}
   - component: {fileID: 3954511156673138957}
   - component: {fileID: 7625500643282543128}
+  - component: {fileID: 8000000000000000001}
+  - component: {fileID: 8000000000000000002}
   m_Layer: 0
   m_Name: Influencer
   m_TagString: Untagged
@@ -449,6 +451,58 @@ Transform:
   - {fileID: 623463580691937408}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8000000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2aabf4caca2e2c4db49bc31db1591bc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HumanKnockout
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  carrier: {fileID: 0}
+  isKnockedOut: 0
+  disableWhileKnockedOut:
+  - {fileID: 4837101113963836038}
+  - {fileID: -4533430040967325492}
+  - {fileID: 6004886702445279898}
+  - {fileID: 3954511156673138957}
+  model: {fileID: 623463580691937408}
+  animator: {fileID: 0}
+  hideWhileKnockedOut: []
+  launchForce: 300
+  launchUpForce: 80
+  playerCamera: {fileID: 4130625799993816439}
+  cameraDistance: 3
+  cameraHeight: 2
+  cameraSmoothing: 5
+--- !u!114 &8000000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5895953543928037704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eebe287ae04d4a0fa3bb58cca0facc29, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HumanCocoon
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  cocoonModel: {fileID: 0}
+  freeSeconds: 6
+  freeReach: 3
+  freeAimRadius: 1
+  freeProgress: 0
+  isCocooned: 0
 --- !u!143 &5742945757018460418
 CharacterController:
   m_ObjectHideFlags: 0

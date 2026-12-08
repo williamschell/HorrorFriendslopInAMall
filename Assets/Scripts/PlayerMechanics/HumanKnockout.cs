@@ -56,6 +56,8 @@ public class HumanKnockout : NetworkBehaviour
     bool[] wasEnabled;
     Transform carryPoint;
     SkinnedMeshRenderer[] skinnedMeshes = new SkinnedMeshRenderer[0];
+    Renderer[] firstPersonBodyRenderers;
+    bool[] firstPersonBodyRendererStates;
     HumanCocoon cocoon;
 
     public bool IsCocooned => cocoon != null && cocoon.isCocooned;
@@ -70,6 +72,7 @@ public class HumanKnockout : NetworkBehaviour
     {
         controller = GetComponent<CharacterController>();
         cocoon = GetComponent<HumanCocoon>();
+        CacheFirstPersonBodyRenderers();
 
         if (playerCamera != null)
         {
@@ -104,6 +107,33 @@ public class HumanKnockout : NetworkBehaviour
         SetRagdoll(false);
     }
 
+    void CacheFirstPersonBodyRenderers()
+    {
+        List<Renderer> renderers = new List<Renderer>();
+        foreach (Renderer bodyRenderer in GetComponentsInChildren<Renderer>(true))
+        {
+            if (playerCamera != null && bodyRenderer.transform.IsChildOf(playerCamera)) continue;
+            renderers.Add(bodyRenderer);
+        }
+
+        firstPersonBodyRenderers = renderers.ToArray();
+        firstPersonBodyRendererStates = new bool[firstPersonBodyRenderers.Length];
+        for (int i = 0; i < firstPersonBodyRenderers.Length; i++)
+            firstPersonBodyRendererStates[i] = firstPersonBodyRenderers[i].enabled;
+    }
+
+    void SetFirstPersonBodyVisible(bool visible)
+    {
+        if (firstPersonBodyRenderers == null) return;
+
+        for (int i = 0; i < firstPersonBodyRenderers.Length; i++)
+        {
+            Renderer bodyRenderer = firstPersonBodyRenderers[i];
+            if (bodyRenderer != null)
+                bodyRenderer.enabled = visible && firstPersonBodyRendererStates[i];
+        }
+    }
+
     // some characters (the Investigator) have a separate animated body next to the ragdoll body.
     // that one has to be hidden while the ragdoll is showing, or other players see it standing there instead
     GameObject[] FindOtherBodies()
@@ -125,6 +155,16 @@ public class HumanKnockout : NetworkBehaviour
     }
 
     public override void OnStartServer() { All.Add(this); }
+
+    public override void OnStartLocalPlayer()
+    {
+        SetFirstPersonBodyVisible(false);
+    }
+
+    public override void OnStopLocalPlayer()
+    {
+        SetFirstPersonBodyVisible(true);
+    }
 
     public override void OnStopServer()
     {
@@ -179,9 +219,17 @@ public class HumanKnockout : NetworkBehaviour
 
     void FixedUpdate()
     {
-        if (carryPoint == null || !isKnockedOut || !HasRagdoll) return;
-        Hips.MovePosition(carryPoint.position);
-        Hips.MoveRotation(carryPoint.rotation);
+        if (carryPoint == null || !isKnockedOut) return;
+
+        if (HasRagdoll)
+        {
+            Hips.MovePosition(carryPoint.position);
+            Hips.MoveRotation(carryPoint.rotation);
+        }
+        else
+        {
+            transform.SetPositionAndRotation(carryPoint.position, carryPoint.rotation);
+        }
     }
 
     void OnCarrierChanged(NetworkIdentity oldCarrier, NetworkIdentity newCarrier)
@@ -255,6 +303,8 @@ public class HumanKnockout : NetworkBehaviour
 
     void GoLimp()
     {
+        if (isLocalPlayer) SetFirstPersonBodyVisible(true);
+
         wasEnabled = new bool[disableWhileKnockedOut.Length];
         for (int i = 0; i < disableWhileKnockedOut.Length; i++)
         {
@@ -332,6 +382,8 @@ public class HumanKnockout : NetworkBehaviour
         if (wasEnabled != null)
             for (int i = 0; i < disableWhileKnockedOut.Length; i++)
                 if (disableWhileKnockedOut[i] != null) disableWhileKnockedOut[i].enabled = wasEnabled[i];
+
+        if (isLocalPlayer) SetFirstPersonBodyVisible(false);
 
         if (isLocalPlayer) Debug.Log("get up mf");
     }
