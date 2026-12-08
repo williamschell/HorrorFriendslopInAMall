@@ -4238,7 +4238,7 @@ MonoBehaviour:
   noiseNotificationIcon: {fileID: 2800000, guid: ee477babb02a466ca0378cad532b97fd, type: 3}
   noiseNotificationSound: {fileID: 8300000, guid: b0fd8eacf10741545b241601381fa592, type: 3}
   noiseNotificationVolume: 0.8
-  lobbyMusic: {fileID: 8300000, guid: fa5a63f1f6d0b3647b84d1a9a1715987, type: 3}
+  lobbyMusic: {fileID: 8300000, guid: 522814c888e317f4ab3b5bbd064d4d4c, type: 3}
   lobbyMusicVolume: 0.5
   roleIntroSeconds: 26
   roleIntroMusic: {fileID: 8300000, guid: 73be15a5c9f948b38ffd35d72757b191, type: 3}
